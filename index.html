@@ -1,0 +1,3375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DrSongCalc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta id="meta-theme-color" name="theme-color" content="#2563EB">
+<title>DrSongCalc</title>
+<link rel="manifest" href="./manifest.json">
+<link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<style>
+:root {
+  --bg: #F2F4F7;
+  --card: #FFFFFF;
+  --chrome-glass: rgba(255, 255, 255, 0.82);
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-soft: #EFF6FF;
+  --secondary: #F3F5F8;
+  --secondary-hover: #E8ECF2;
+  --text: #111827;
+  --text-muted: #6B7280;
+  --border-subtle: rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.045);
+  --shadow-float: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --shadow-key: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --success: #15803D;
+  --danger: #DC2626;
+  --warning: #B45309;
+  --purple: #6D28D9;
+  --saturday: #2563EB;
+  --drawer-bg: rgba(255, 255, 255, 0.94);
+  --drawer-bg-solid: #FFFFFF;
+  --drawer-hover: rgba(15, 23, 42, 0.05);
+  --drawer-active: #2563EB;
+  --drawer-text: #111827;
+  --drawer-muted: #6B7280;
+  --tab-bar-bg: #E5E9F0;
+  --tab-inactive-fg: #64748B;
+  --tab-active-bg: #2563EB;
+  --tab-active-fg: #FFFFFF;
+  --toggle-on: #2563EB;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  background: #14171D;
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+}
+
+svg.ic {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+svg.ic-sm { width: 16px; height: 16px; }
+
+/* Calm Studio Preview Backdrop (Desktop only) */
+.preview-stage {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #14171D;
+  padding: 12px;
+  gap: 12px;
+}
+
+.device-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.device-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 110ms var(--ease-out);
+}
+.device-btn:active { transform: scale(0.97); }
+.device-btn.active {
+  background: #FFFFFF;
+  color: #111827;
+}
+
+.phone-frame {
+  position: relative;
+  width: 393px;
+  height: min(844px, calc(100dvh - 68px));
+  max-width: 100%;
+  border-radius: 44px;
+  box-shadow: 0 0 0 8px #232730, 0 28px 70px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  background: var(--bg);
+  transition: width 280ms var(--ease-out), height 280ms var(--ease-out), border-radius 280ms var(--ease-out);
+  display: flex;
+  flex-direction: column;
+}
+.phone-frame.device-galaxy {
+  width: 360px;
+  height: min(780px, calc(100dvh - 68px));
+  border-radius: 30px;
+  box-shadow: 0 0 0 6px #232730, 0 28px 70px rgba(0, 0, 0, 0.45);
+}
+.phone-frame.device-full {
+  width: min(520px, 100%);
+  height: calc(100dvh - 68px);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Simulated Status Bar (Desktop preview only) */
+.sim-statusbar {
+  height: 30px;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  position: relative;
+  flex-shrink: 0;
+  z-index: 15;
+}
+.sim-notch {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 18px;
+  border-radius: 999px;
+  background: #111318;
+  transition: width 220ms var(--ease-out), height 220ms var(--ease-out), top 220ms var(--ease-out);
+}
+.phone-frame.device-galaxy .sim-notch { width: 11px; height: 11px; top: 9px; }
+.phone-frame.device-full .sim-statusbar { display: none; }
+
+.sim-home-indicator {
+  height: 16px;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  z-index: 15;
+}
+.sim-home-bar {
+  width: 116px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.22);
+}
+.phone-frame.device-galaxy .sim-home-bar { width: 72px; height: 3px; }
+.phone-frame.device-full .sim-home-indicator { display: none; }
+
+@media (max-width: 639px) {
+  .preview-stage { padding: 0; background: var(--bg); gap: 0; }
+  .device-toolbar, .sim-statusbar, .sim-home-indicator { display: none !important; }
+  .phone-frame {
+    width: 100vw !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
+/* App Shell & Cyworld Checkered Theme */
+.app-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+  transition: background-color 220ms ease;
+}
+
+.app-shell.cyworld-grid {
+  background-color: #9FA4A9;
+  background-image:
+    linear-gradient(45deg, #B5BABF 25%, transparent 25%),
+    linear-gradient(-45deg, #B5BABF 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #B5BABF 75%),
+    linear-gradient(-45deg, transparent 75%, #B5BABF 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  padding: 6px;
+}
+
+.app-inner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+  position: relative;
+  transform-origin: center top;
+  transition: transform 280ms var(--ease-drawer), border-radius 280ms var(--ease-drawer), background-color 200ms ease;
+}
+
+.app-shell.cyworld-grid .app-inner {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(110, 118, 128, 0.55), 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* Translucent Floating Header (No heavy border) */
+.app-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(56px + var(--safe-top));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--safe-top) 14px 0;
+  background: var(--chrome-glass);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 1px 0 var(--border-subtle);
+  z-index: 12;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 110ms var(--ease-out), background-color 150ms ease;
+}
+.icon-btn:active { transform: scale(0.94); background: var(--secondary); }
+
+.brand-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: none;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  max-width: 124px;
+  transition: transform 110ms var(--ease-out), opacity 150ms ease;
+}
+.theme-pill-btn:active { transform: scale(0.96); }
+.theme-pill-btn span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.theme-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+/* Main Viewport */
+.main-viewport {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.mode-pane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: calc(56px + var(--safe-top));
+  padding-bottom: calc(64px + var(--safe-bottom));
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out);
+}
+.mode-pane.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Translucent Floating Bottom Navigation */
+.bottom-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(64px + var(--safe-bottom));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--chrome-glass);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 -1px 0 var(--border-subtle);
+  padding: 6px 10px calc(6px + var(--safe-bottom));
+  gap: 6px;
+  z-index: 12;
+}
+
+.bnav-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 12px;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 110ms var(--ease-out), color 160ms ease, background-color 160ms ease;
+}
+.bnav-btn:active { transform: scale(0.95); }
+.bnav-btn.active {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.bnav-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Seamless clip-path 5-Tab Bar */
+.subtab-wrap {
+  position: relative;
+  margin: 12px 14px 6px;
+  border-radius: 12px;
+  background: var(--tab-bar-bg);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.subtab-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 3px;
+}
+.subtab-bar.clip-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--tab-active-bg);
+  pointer-events: none;
+  clip-path: inset(3px 80% 3px 0% round 9px);
+}
+.subtab-btn {
+  border: none;
+  background: transparent;
+  color: var(--tab-inactive-fg);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 2px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.subtab-bar.clip-overlay .subtab-btn { color: var(--tab-active-fg); }
+
+/* Spring-Driven Horizontal 5-Tab Track (Zero Flicker / 100% Continuous) */
+.tab-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.tab-track {
+  display: flex;
+  width: 500%;
+  height: 100%;
+  will-change: transform;
+}
+.subtab-pane {
+  width: 20%;
+  height: 100%;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 16px 28px;
+}
+
+/* Spacious, Soft-Shadow Apple Cards (Zero heavy borders) */
+.card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--text);
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.card-sub {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+/* Spacious Form Fields */
+.field-stack {
+  margin-bottom: 14px;
+  min-width: 0;
+}
+.field-stack:last-of-type { margin-bottom: 0; }
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  letter-spacing: 0.005em;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+input[type="text"], input[type="number"], select {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 1.5px solid transparent;
+  background: var(--secondary);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15.5px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+input:focus, select:focus {
+  background: var(--card);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+input.date-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.unit-badge {
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: none;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 110ms var(--ease-out);
+}
+.unit-badge:active { transform: scale(0.95); }
+
+.unit-static {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  padding-right: 2px;
+}
+
+.btn-row { display: flex; gap: 10px; margin-top: 16px; }
+.btn {
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: none;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: transform 110ms var(--ease-out), background-color 150ms ease, opacity 150ms ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { flex: 1; background: var(--primary); color: #FFFFFF; }
+.btn-secondary { background: var(--secondary); color: var(--text); }
+.btn-sm { height: 40px; padding: 0 14px; font-size: 13.5px; border-radius: 11px; }
+
+/* Animated ToggleSwitch */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--secondary);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-top: 14px;
+  cursor: pointer;
+  transition: transform 110ms var(--ease-out);
+}
+.toggle-row:active { transform: scale(0.985); }
+.toggle-copy { min-width: 0; flex: 1; }
+.toggle-text { font-size: 14px; font-weight: 700; color: var(--text); }
+.toggle-sub { font-size: 12.5px; color: var(--primary); font-weight: 600; margin-top: 1px; }
+.switch-track {
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: #CBD5E1;
+  position: relative;
+  transition: background-color 200ms ease;
+  flex-shrink: 0;
+}
+.switch-track.on { background: var(--toggle-on); }
+.switch-knob {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  transition: transform 220ms var(--ease-out);
+}
+.switch-track.on .switch-knob { transform: translateX(20px); }
+
+/* Result Box (Clean tonal elevation, zero heavy border) */
+.result-box {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+.result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.result-label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+.copy-btn {
+  border: none;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  transition: transform 110ms var(--ease-out);
+}
+.copy-btn:active { transform: scale(0.95); }
+
+.result-main {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  color: var(--primary);
+  text-align: center;
+  padding: 4px 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  transition: filter 150ms ease, opacity 150ms ease;
+}
+.result-main.blur-swap { filter: blur(2px); opacity: 0.65; }
+.result-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: pre-line;
+  line-height: 1.55;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+/* Standard Calculator */
+.calc-screen {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 18px 18px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+  text-align: right;
+}
+.calc-expr {
+  font-size: 14px;
+  color: var(--text-muted);
+  min-height: 22px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calc-val-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+.calc-val {
+  flex: 1;
+  min-width: 0;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.ckey {
+  height: 58px;
+  border-radius: 16px;
+  border: none;
+  background: var(--card);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 21px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-key);
+  transition: transform 95ms var(--ease-out), background-color 110ms ease;
+}
+.ckey:active { transform: scale(0.94); }
+.ckey.fn { background: var(--secondary); color: var(--text-muted); font-size: 16px; box-shadow: none; }
+.ckey.op { background: var(--primary-soft); color: var(--primary); font-size: 23px; box-shadow: none; }
+.ckey.eq { background: var(--primary); color: #FFFFFF; font-size: 23px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28); }
+
+/* Segmented Control */
+.seg-group {
+  display: flex;
+  background: var(--secondary);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+.seg-btn {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 9px 6px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 110ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+}
+.seg-btn:active { transform: scale(0.97); }
+.seg-btn.active {
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* ============================================================================
+   iOS Master-Detail Navigation Stack (ICU 16종 & IV Dilution 44종)
+   ============================================================================ */
+.nav-stack {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stack-master, .stack-detail {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  will-change: transform;
+}
+
+.stack-master {
+  z-index: 1;
+  transform: translate3d(0, 0, 0);
+  transition: transform 320ms var(--ease-drawer), opacity 320ms ease;
+}
+.nav-stack.in-detail .stack-master {
+  transform: translate3d(-24%, 0, 0);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.stack-detail {
+  z-index: 2;
+  transform: translate3d(100%, 0, 0);
+  box-shadow: -12px 0 32px rgba(15, 23, 42, 0.12);
+  pointer-events: none;
+  transition: transform 320ms var(--ease-drawer);
+}
+.nav-stack.in-detail .stack-detail {
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.master-top {
+  padding: 12px 16px 10px;
+  flex-shrink: 0;
+}
+
+.search-wrap {
+  position: relative;
+  margin-bottom: 10px;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.search-wrap input {
+  padding-left: 38px;
+  height: 44px;
+  font-size: 14.5px;
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+}
+
+.chip-scroll {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.chip-scroll::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex-shrink: 0;
+  border: none;
+  background: var(--card);
+  color: var(--text-muted);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: transform 110ms var(--ease-out), background-color 150ms ease, color 150ms ease;
+}
+.chip:active { transform: scale(0.95); }
+.chip.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+/* Grouped iOS Drug List */
+.list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 16px 28px;
+}
+
+.grouped-list {
+  background: var(--card);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.drug-row {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 120ms ease;
+}
+.drug-row + .drug-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 1px;
+  background: var(--border-subtle);
+}
+.drug-row:active { background: var(--secondary); }
+
+.drug-row-main {
+  min-width: 0;
+  flex: 1;
+}
+.drug-row-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drug-row-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drug-row-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+.cat-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--secondary);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Detail Top Bar (< 뒤로) */
+.detail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px 8px;
+  flex-shrink: 0;
+}
+.back-btn {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 6px 2px;
+  border-radius: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 110ms var(--ease-out), background-color 140ms ease;
+}
+.back-btn:active { transform: scale(0.95); background: var(--primary-soft); }
+
+.detail-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 16px 28px;
+}
+
+/* ICU Hero & Metrics */
+.icu-hero {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.22);
+}
+.icu-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.icu-hero-val {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 8px 0 4px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.icu-hero-sub {
+  font-size: 13.5px;
+  opacity: 0.92;
+  overflow-wrap: anywhere;
+}
+.icu-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+.icu-metric {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 9px 6px;
+  text-align: center;
+  min-width: 0;
+}
+.icu-metric-k { font-size: 11px; opacity: 0.88; white-space: nowrap; }
+.icu-metric-v {
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emr-box {
+  background: var(--secondary);
+  border-radius: 14px;
+  padding: 13px 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Disclosure Accordion for ICU Formulation */
+.disclosure-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.disclosure-body {
+  margin-top: 14px;
+}
+.disclosure-body.collapsed { display: none; }
+
+.mini-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mini-grid-2 > * { min-width: 0; }
+
+/* IV Dilution Patient Pill Bar */
+.patient-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ppill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 6px 12px;
+  box-shadow: var(--shadow-float);
+  min-width: 0;
+}
+.ppill span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.ppill input {
+  height: 32px;
+  padding: 0 4px;
+  background: transparent;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--primary);
+}
+.ppill input:focus { box-shadow: none; border-color: transparent; background: transparent; }
+
+.status-badge {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 6px 11px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.status-ok { background: #DCFCE7; color: #15803D; }
+.status-warn { background: #FEF3C7; color: #B45309; }
+.status-danger { background: #FEE2E2; color: #B91C1C; }
+
+.caution-box {
+  background: var(--secondary);
+  color: var(--text-muted);
+  border-radius: 13px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.scenario-btn {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: var(--secondary);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 12px 14px;
+  border-radius: 13px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform 110ms var(--ease-out), background-color 150ms ease, color 150ms ease;
+}
+.scenario-btn:last-child { margin-bottom: 0; }
+.scenario-btn:active { transform: scale(0.985); }
+.scenario-btn span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.scenario-btn.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.kv-card {
+  background: var(--secondary);
+  border-radius: 13px;
+  padding: 11px 12px;
+  min-width: 0;
+}
+.kv-k { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.kv-v {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 3px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+/* Edge Swipe Zone */
+.edge-swipe-zone {
+  position: absolute;
+  top: 56px;
+  bottom: 64px;
+  left: 0;
+  width: 20px;
+  z-index: 25;
+  touch-action: pan-y;
+}
+
+/* Spring Left Drawer */
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.36);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 268px;
+  background: var(--drawer-bg);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  color: var(--drawer-text);
+  transform: translate3d(-276px, 0, 0);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  padding: calc(20px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
+  touch-action: pan-y;
+  user-select: none;
+  box-shadow: 12px 0 36px rgba(15, 23, 42, 0.14);
+  will-change: transform;
+}
+.drawer-brand { font-size: 20px; font-weight: 800; letter-spacing: -0.025em; padding: 4px 10px 2px; }
+.drawer-sub {
+  font-size: 12.5px;
+  color: var(--drawer-muted);
+  padding: 0 10px 16px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.drawer-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--drawer-text);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 13px;
+  cursor: pointer;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  transition: transform 110ms var(--ease-out), background-color 150ms ease;
+}
+.drawer-item:active { transform: scale(0.97); }
+.drawer-item.active { background: var(--drawer-active); color: #FFFFFF; }
+.drawer-spacer { flex: 1; }
+
+/* Spring Bottom Sheet (About & Themes) */
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.36);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 55;
+}
+.about-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  padding: 10px 20px calc(20px + var(--safe-bottom));
+  text-align: center;
+  box-shadow: 0 -16px 44px rgba(15, 23, 42, 0.18);
+  transform: translate3d(0, 110%, 0);
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+.sheet-handle-zone {
+  padding: 4px 0 14px;
+  cursor: grab;
+  display: flex;
+  justify-content: center;
+}
+.sheet-handle {
+  width: 38px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.14);
+}
+.theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 14px; }
+.theme-tile {
+  border: none;
+  background: var(--secondary);
+  border-radius: 14px;
+  padding: 12px 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 110ms var(--ease-out), background-color 150ms ease, box-shadow 150ms ease;
+}
+.theme-tile:active { transform: scale(0.96); }
+.theme-tile.active {
+  background: var(--primary-soft);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.swatch-pair { display: inline-flex; gap: 4px; margin-bottom: 6px; }
+.swatch-chip { height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
+
+.egg-box {
+  background: var(--secondary);
+  border-radius: 13px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-bottom: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  transition: transform 110ms var(--ease-out), background-color 180ms ease, color 180ms ease;
+}
+.egg-box:active { transform: scale(0.98); }
+.egg-box.revealed { background: #FDF2F8; color: #BE185D; }
+
+/* Twitter iOS-Style Launch Splash */
+.launch-splash {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  background: var(--primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.launch-emblem-wrap { display: flex; flex-direction: column; align-items: center; }
+.launch-title { margin-top: 14px; color: #FFFFFF; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+
+/* Toast */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 78px;
+  transform: translate3d(-50%, 14px, 0) scale(0.95);
+  background: rgba(17, 24, 39, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 240ms var(--ease-out);
+  z-index: 80;
+  max-width: calc(100% - 32px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+
+/* Touch-Safe Hover States */
+@media (hover: hover) and (pointer: fine) {
+  .drawer-item:hover { background: var(--drawer-hover); }
+  .drawer-item.active:hover { background: var(--drawer-active); }
+  .drug-row:hover { background: var(--secondary); }
+  .ckey:hover { background: var(--secondary); }
+  .ckey.eq:hover { background: var(--primary-hover); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary:hover { background: var(--secondary-hover); }
+}
+
+/* 3-Signal Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .mode-pane, .stack-master, .stack-detail, .app-inner, .switch-knob, .toast {
+    transition: opacity 180ms ease !important;
+    transform: none !important;
+  }
+  .btn:active, .ckey:active, .icon-btn:active, .bnav-btn:active { transform: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-header, .bottom-nav {
+    background: var(--card) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .drawer-panel {
+    background: var(--drawer-bg-solid) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .card, .result-box, .grouped-list, .ckey, input, select {
+    box-shadow: inset 0 0 0 1.5px var(--text) !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="preview-stage">
+  <div class="device-toolbar" aria-label="화면 해상도 미리보기">
+    <button class="device-btn active" data-device="iphone">iPhone (393×844)</button>
+    <button class="device-btn" data-device="galaxy">Galaxy (360×780)</button>
+    <button class="device-btn" data-device="full">전체화면</button>
+  </div>
+
+  <div class="phone-frame" id="phoneFrame">
+    <div class="sim-statusbar">
+      <span id="simClock">09:41</span>
+      <div class="sim-notch"></div>
+      <span>5G · 100%</span>
+    </div>
+
+    <div class="app-shell" id="appShell">
+      <div class="app-inner" id="appInner">
+        <div class="edge-swipe-zone" id="edgeSwipeZone"></div>
+
+        <!-- Translucent Header -->
+        <header class="app-header">
+          <div class="header-left">
+            <button class="icon-btn" id="btnMenu" aria-label="메뉴 열기">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <div class="brand-title" id="headerTitle">DrSongCalc</div>
+          </div>
+          <button class="theme-pill-btn" id="btnOpenAbout">
+            <span class="theme-dot"></span>
+            <span id="themeNameBadge">기본 블루</span>
+          </button>
+        </header>
+
+        <div class="main-viewport">
+          <!-- MODE 1: BASIC -->
+          <section class="mode-pane active" id="pane-basic">
+            <div class="subtab-wrap">
+              <div class="subtab-bar" id="basicSubtabs">
+                <button class="subtab-btn" data-tab="0">일반</button>
+                <button class="subtab-btn" data-tab="1">기간</button>
+                <button class="subtab-btn" data-tab="2">N일 후</button>
+                <button class="subtab-btn" data-tab="3">N일 전</button>
+                <button class="subtab-btn" data-tab="4">의학</button>
+              </div>
+              <div class="subtab-bar clip-overlay" id="basicSubtabsOverlay" aria-hidden="true">
+                <button class="subtab-btn" tabindex="-1">일반</button>
+                <button class="subtab-btn" tabindex="-1">기간</button>
+                <button class="subtab-btn" tabindex="-1">N일 후</button>
+                <button class="subtab-btn" tabindex="-1">N일 전</button>
+                <button class="subtab-btn" tabindex="-1">의학</button>
+              </div>
+            </div>
+
+            <div class="tab-stage">
+              <div class="tab-track" id="basicTabTrack">
+                <!-- Tab 0: Standard Calculator -->
+                <div class="subtab-pane" id="btab-0">
+                  <div class="calc-screen">
+                    <div class="calc-expr" id="calcExpr"></div>
+                    <div class="calc-val-row">
+                      <button class="copy-btn" id="btnCopyCalc">복사</button>
+                      <div class="calc-val" id="calcDisplay">0</div>
+                    </div>
+                  </div>
+                  <div class="calc-grid" id="calcGrid">
+                    <button class="ckey fn" data-key="C">C</button>
+                    <button class="ckey fn" data-key="CE">CE</button>
+                    <button class="ckey fn" data-key="BS">⌫</button>
+                    <button class="ckey op" data-key="/">÷</button>
+                    <button class="ckey" data-key="7">7</button>
+                    <button class="ckey" data-key="8">8</button>
+                    <button class="ckey" data-key="9">9</button>
+                    <button class="ckey op" data-key="*">×</button>
+                    <button class="ckey" data-key="4">4</button>
+                    <button class="ckey" data-key="5">5</button>
+                    <button class="ckey" data-key="6">6</button>
+                    <button class="ckey op" data-key="-">−</button>
+                    <button class="ckey" data-key="1">1</button>
+                    <button class="ckey" data-key="2">2</button>
+                    <button class="ckey" data-key="3">3</button>
+                    <button class="ckey op" data-key="+">+</button>
+                    <button class="ckey fn" data-key="NEG">±</button>
+                    <button class="ckey" data-key="0">0</button>
+                    <button class="ckey" data-key=".">.</button>
+                    <button class="ckey eq" data-key="=">=</button>
+                  </div>
+                </div>
+
+                <!-- Tab 1: Date Duration -->
+                <div class="subtab-pane" id="btab-1">
+                  <div class="card">
+                    <div class="card-title">기간 계산</div>
+                    <div class="card-sub">두 날짜 사이의 총 일수를 계산합니다.</div>
+                    <div class="field-stack">
+                      <label class="field-label" for="t1Start">시작일</label>
+                      <div class="input-row">
+                        <input type="text" id="t1Start" class="date-mono" inputmode="numeric" maxlength="10">
+                        <button class="unit-badge" data-today="t1Start">오늘</button>
+                      </div>
+                    </div>
+                    <div class="field-stack">
+                      <label class="field-label" for="t1End">종료일</label>
+                      <div class="input-row">
+                        <input type="text" id="t1End" class="date-mono" inputmode="numeric" maxlength="10">
+                        <button class="unit-badge" data-today="t1End">오늘</button>
+                      </div>
+                    </div>
+                    <div class="toggle-row" id="t1IncToggle">
+                      <div class="toggle-copy">
+                        <div class="toggle-text">시작일 포함</div>
+                        <div class="toggle-sub" id="t1IncLabel">시작일은 0일</div>
+                      </div>
+                      <div class="switch-track" id="t1IncTrack"><div class="switch-knob"></div></div>
+                    </div>
+                    <div class="btn-row">
+                      <button class="btn btn-primary" id="btnCalcT1">일수 계산</button>
+                      <button class="btn btn-secondary" id="btnResetT1">초기화</button>
+                    </div>
+                  </div>
+                  <div class="result-box">
+                    <div class="result-top">
+                      <span class="result-label">계산 결과</span>
+                      <button class="copy-btn" data-copy-key="t1">복사</button>
+                    </div>
+                    <div class="result-main" id="t1ResMain">결과가 여기에 표시됩니다</div>
+                    <div class="result-sub" id="t1ResSub"></div>
+                  </div>
+                </div>
+
+                <!-- Tab 2: N Days Later -->
+                <div class="subtab-pane" id="btab-2">
+                  <div class="card">
+                    <div class="card-title">N일 후 날짜</div>
+                    <div class="card-sub">기준일로부터 N일 뒤의 날짜와 요일을 계산합니다.</div>
+                    <div class="field-stack">
+                      <label class="field-label" for="t2Base">기준일</label>
+                      <div class="input-row">
+                        <input type="text" id="t2Base" class="date-mono" inputmode="numeric" maxlength="10">
+                        <button class="unit-badge" data-today="t2Base">오늘</button>
+                      </div>
+                    </div>
+                    <div class="field-stack">
+                      <label class="field-label" for="t2Days">더할 일수</label>
+                      <div class="input-row">
+                        <input type="number" id="t2Days" inputmode="numeric" value="14">
+                        <span class="unit-static">일</span>
+                      </div>
+                    </div>
+                    <div class="toggle-row" id="t2IncToggle">
+                      <div class="toggle-copy">
+                        <div class="toggle-text">기준일 포함</div>
+                        <div class="toggle-sub" id="t2IncLabel">시작일은 0일</div>
+                      </div>
+                      <div class="switch-track" id="t2IncTrack"><div class="switch-knob"></div></div>
+                    </div>
+                    <div class="btn-row">
+                      <button class="btn btn-primary" id="btnCalcT2">날짜 계산</button>
+                      <button class="btn btn-secondary" id="btnResetT2">초기화</button>
+                    </div>
+                  </div>
+                  <div class="result-box">
+                    <div class="result-top">
+                      <span class="result-label">계산 결과</span>
+                      <button class="copy-btn" data-copy-key="t2">복사</button>
+                    </div>
+                    <div class="result-main" id="t2ResMain">결과가 여기에 표시됩니다</div>
+                    <div class="result-sub" id="t2ResSub"></div>
+                  </div>
+                </div>
+
+                <!-- Tab 3: N Days Ago -->
+                <div class="subtab-pane" id="btab-3">
+                  <div class="card">
+                    <div class="card-title">N일 전 날짜</div>
+                    <div class="card-sub">기준일로부터 N일 전의 날짜와 요일을 계산합니다.</div>
+                    <div class="field-stack">
+                      <label class="field-label" for="t3Base">기준일</label>
+                      <div class="input-row">
+                        <input type="text" id="t3Base" class="date-mono" inputmode="numeric" maxlength="10">
+                        <button class="unit-badge" data-today="t3Base">오늘</button>
+                      </div>
+                    </div>
+                    <div class="field-stack">
+                      <label class="field-label" for="t3Days">뺄 일수</label>
+                      <div class="input-row">
+                        <input type="number" id="t3Days" inputmode="numeric" value="14">
+                        <span class="unit-static">일</span>
+                      </div>
+                    </div>
+                    <div class="toggle-row" id="t3IncToggle">
+                      <div class="toggle-copy">
+                        <div class="toggle-text">기준일 포함</div>
+                        <div class="toggle-sub" id="t3IncLabel">시작일은 0일</div>
+                      </div>
+                      <div class="switch-track" id="t3IncTrack"><div class="switch-knob"></div></div>
+                    </div>
+                    <div class="btn-row">
+                      <button class="btn btn-primary" id="btnCalcT3">날짜 계산</button>
+                      <button class="btn btn-secondary" id="btnResetT3">초기화</button>
+                    </div>
+                  </div>
+                  <div class="result-box">
+                    <div class="result-top">
+                      <span class="result-label">계산 결과</span>
+                      <button class="copy-btn" data-copy-key="t3">복사</button>
+                    </div>
+                    <div class="result-main" id="t3ResMain">결과가 여기에 표시됩니다</div>
+                    <div class="result-sub" id="t3ResSub"></div>
+                  </div>
+                </div>
+
+                <!-- Tab 4: Medical Calculators -->
+                <div class="subtab-pane" id="btab-4">
+                  <div class="card" style="padding:12px 14px;">
+                    <select id="medCalcSelect" aria-label="의학 계산기 선택">
+                      <option value="cg">Cockcroft-Gault (CrCl)</option>
+                      <option value="epi">2021 CKD-EPI (eGFR)</option>
+                      <option value="na">Na 교정 속도 (Adrogué-Madias)</option>
+                      <option value="steroid">스테로이드 등가 용량 변환</option>
+                      <option value="bmi">BMI 및 체표면적 (BSA)</option>
+                      <option value="fena">FENa (분획나트륨배설률)</option>
+                      <option value="ttkg">TTKG (경세관 칼륨 농도경사)</option>
+                    </select>
+                  </div>
+                  <div id="medCalcMount"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- MODE 2: ICU CONTINUOUS INFUSION (Master -> Detail Push Navigation) -->
+          <section class="mode-pane" id="pane-icu">
+            <div class="nav-stack" id="icuStack">
+              <div class="stack-master">
+                <div class="master-top">
+                  <div class="search-wrap">
+                    <svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input type="text" id="icuSearch" placeholder="ICU 약물 검색 (16종)">
+                  </div>
+                  <div class="chip-scroll" id="icuCatChips"></div>
+                </div>
+                <div class="list-scroll">
+                  <div class="grouped-list" id="icuDrugList"></div>
+                </div>
+              </div>
+              <div class="stack-detail">
+                <div class="detail-bar">
+                  <button class="back-btn" id="btnIcuBack">
+                    <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                    <span>약물 목록</span>
+                  </button>
+                  <span class="cat-tag" id="icuDetailCat"></span>
+                </div>
+                <div class="detail-scroll" id="icuBody"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- MODE 3: IV DILUTION (Master -> Detail Push Navigation) -->
+          <section class="mode-pane" id="pane-iv">
+            <div class="nav-stack" id="ivStack">
+              <div class="stack-master">
+                <div class="master-top">
+                  <div class="patient-pills">
+                    <div class="ppill">
+                      <span>체중 (kg)</span>
+                      <input type="number" id="ivWeight" inputmode="decimal" value="60" step="1">
+                    </div>
+                    <div class="ppill">
+                      <span>CrCl</span>
+                      <input type="number" id="ivCrcl" inputmode="decimal" value="80" step="5">
+                    </div>
+                  </div>
+                  <div class="search-wrap">
+                    <svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input type="text" id="ivSearch" placeholder="주사제 검색 (44종)">
+                  </div>
+                  <div class="chip-scroll" id="ivCatChips"></div>
+                </div>
+                <div class="list-scroll">
+                  <div class="grouped-list" id="ivDrugList"></div>
+                </div>
+              </div>
+              <div class="stack-detail">
+                <div class="detail-bar">
+                  <button class="back-btn" id="btnIvBack">
+                    <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                    <span>주사제 목록</span>
+                  </button>
+                  <span class="cat-tag" id="ivDetailDiluent"></span>
+                </div>
+                <div class="detail-scroll" id="ivBody"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Translucent Floating Bottom Navigation (Clean Monoline SVG Icons) -->
+        <nav class="bottom-nav" aria-label="모드 전환">
+          <button class="bnav-btn active" data-mode="basic">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>
+            <span class="bnav-label">기본</span>
+          </button>
+          <button class="bnav-btn" data-mode="icu">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+            <span class="bnav-label">중환자실</span>
+          </button>
+          <button class="bnav-btn" data-mode="iv">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M8 7h8M9 12h6M7 21h10"/><rect x="7" y="6" width="10" height="11" rx="2"/></svg>
+            <span class="bnav-label">주사제 희석</span>
+          </button>
+        </nav>
+
+        <div class="toast" id="toastEl">복사되었습니다</div>
+      </div>
+
+      <!-- Spring-Driven Left Drawer -->
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+      <aside class="drawer-panel" id="drawerPanel">
+        <div class="drawer-brand">DrSongCalc</div>
+        <div class="drawer-sub">오프라인 의학 계산기</div>
+        <button class="drawer-item active" data-mode="basic">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>
+          <span>기본 계산기</span>
+        </button>
+        <button class="drawer-item" data-mode="icu">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+          <span>중환자실 (ICU · 16종)</span>
+        </button>
+        <button class="drawer-item" data-mode="iv">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="11" rx="2"/><path d="M12 3v3M12 17v4M9 11h6"/></svg>
+          <span>주사제 희석 (44종)</span>
+        </button>
+        <div class="drawer-spacer"></div>
+        <button class="drawer-item" id="btnDrawerAbout">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg>
+          <span>정보 및 테마</span>
+        </button>
+      </aside>
+
+      <!-- Spring-Driven Bottom Sheet (About & 4 Themes) -->
+      <div class="sheet-backdrop" id="sheetBackdrop"></div>
+      <section class="about-sheet" id="aboutSheet" aria-label="정보 및 테마 설정">
+        <div class="sheet-handle-zone" id="sheetHandleZone"><div class="sheet-handle"></div></div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:-0.025em;color:var(--primary);">DrSongCalc</div>
+        <div style="display:inline-block;margin:8px 0 10px;padding:4px 12px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;font-weight:700;">제작자 : 내과 송선생</div>
+        <div style="font-size:13px;color:var(--text-muted);line-height:1.55;margin-bottom:16px;">
+          MDCalc, GlobalRPH 등 세상의 온갖 좋은 사이트들을<br>
+          양심 없이 알뜰하게 불펌·참고하여<br>
+          오프라인에서도 굴러가게 빚어냈습니다.
+        </div>
+        <div style="text-align:left;font-size:13px;font-weight:700;color:var(--text-muted);">테마 선택 (자동 저장)</div>
+        <div class="theme-grid" id="themeGrid"></div>
+        <div class="egg-box" id="eggBox">내과 송선생의 진심 보기</div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn btn-primary" id="btnCloseAbout">닫기</button>
+        </div>
+      </section>
+
+      <!-- Twitter iOS-Style Launch Splash -->
+      <div class="launch-splash" id="launchSplash">
+        <div class="launch-emblem-wrap" id="launchEmblem">
+          <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+            <rect x="6" y="6" width="72" height="72" rx="22" fill="#FFFFFF"/>
+            <rect x="35.5" y="22" width="13" height="40" rx="3" fill="var(--primary)"/>
+            <rect x="22" y="35.5" width="40" height="13" rx="3" fill="var(--primary)"/>
+          </svg>
+          <div class="launch-title" id="launchTitle">DrSongCalc</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sim-home-indicator"><div class="sim-home-bar"></div></div>
+  </div>
+</div>
+
+<script>
+const THEMES = {"blue": {"name": "기본 블루", "subtitle": "클래식 블루", "swatch": "#2563EB", "swatch2": "#EFF6FF", "colors": {"alpha": 1.0, "grid_bg": null, "grid_line": null, "shell_border": "#E2E8F0", "bg": "#F4F6F9", "card": "#FFFFFF", "border": "#E2E8F0", "border_strong": "#CBD5E1", "primary": "#2563EB", "primary_hover": "#1D4ED8", "primary_soft": "#EFF6FF", "primary_soft_hover": "#DBEAFE", "primary_border": "#BFDBFE", "secondary": "#F8FAFC", "secondary_hover": "#E2E8F0", "text": "#1E293B", "text_muted": "#64748B", "text_light": "#94A3B8", "danger": "#DC2626", "danger_soft": "#FEF2F2", "warning": "#D97706", "warning_soft": "#FFFBEB", "success": "#16A34A", "success_soft": "#F0FDF4", "purple": "#7C3AED", "calc_op": "#EFF6FF", "calc_op_hover": "#DBEAFE", "calc_num_hover": "#F1F5F9", "skeleton": "#E2E8F0", "skeleton_soft": "#F1F5F9", "tab_bar": "#E2E8F0", "tab_hover": "#CBD5E1", "tab_active_bg": "#2563EB", "tab_active_fg": "#FFFFFF", "tab_active_hover": "#1D4ED8", "tab_inactive_bg": "#E2E8F0", "tab_inactive_fg": "#64748B", "tab_inactive_hover": "#CBD5E1", "tab_inactive_hover_fg": "#1E293B", "drawer_bg": "#F8FAFC", "toggle_on": "#2563EB", "toggle_off": "#CBD5E1", "saturday": "#2563EB"}}, "rose": {"name": "핑크& 그레이", "subtitle": "한림 핑크·그레이", "swatch": "#EA6176", "swatch2": "#727171", "colors": {"alpha": 1.0, "grid_bg": null, "grid_line": null, "shell_border": "#E3E3E3", "bg": "#FAFAFA", "card": "#FFFFFF", "border": "#E3E3E3", "border_strong": "#C7C6C6", "primary": "#EA6176", "primary_hover": "#D64D63", "primary_soft": "#FEF2F4", "primary_soft_hover": "#FDE3E8", "primary_border": "#F7C6CE", "secondary": "#F3F3F3", "secondary_hover": "#E6E6E6", "text": "#2E2D2D", "text_muted": "#727171", "text_light": "#9B9A9A", "danger": "#D64550", "danger_soft": "#FDF2F3", "warning": "#C27218", "warning_soft": "#FCF7EE", "success": "#2D8A61", "success_soft": "#F1F9F5", "purple": "#727171", "calc_op": "#FEF2F4", "calc_op_hover": "#FDE3E8", "calc_num_hover": "#F3F3F3", "skeleton": "#E6E6E6", "skeleton_soft": "#F3F3F3", "tab_bar": "#EEEEEE", "tab_hover": "#E2E1E1", "tab_active_bg": "#EA6176", "tab_active_fg": "#FFFFFF", "tab_active_hover": "#D64D63", "tab_inactive_bg": "#EEEEEE", "tab_inactive_fg": "#727171", "tab_inactive_hover": "#E2E1E1", "tab_inactive_hover_fg": "#2E2D2D", "drawer_bg": "#F7F7F7", "toggle_on": "#EA6176", "toggle_off": "#C7C6C6", "saturday": "#EA6176"}}, "cyworld": {"name": "미니홈피", "subtitle": "싸이월드 감성", "swatch": "#238DB5", "swatch2": "#9FA4A9", "colors": {"alpha": 1.0, "grid_bg": "#9FA4A9", "grid_line": "#B5BABF", "shell_border": "#7DA3B0", "bg": "#B4D9E4", "card": "#FFFFFF", "border": "#A9C4CE", "border_strong": "#86ACB9", "primary": "#238DB5", "primary_hover": "#1A7396", "primary_soft": "#EBF6FA", "primary_soft_hover": "#D8EEF6", "primary_border": "#96C5D7", "secondary": "#F4F9FB", "secondary_hover": "#E1EFF4", "text": "#26333A", "text_muted": "#4F6671", "text_light": "#78909B", "danger": "#D94336", "danger_soft": "#FEF2F2", "warning": "#E06612", "warning_soft": "#FFF5EC", "success": "#228B5B", "success_soft": "#EEF9F3", "purple": "#F37321", "calc_op": "#FFF4EB", "calc_op_hover": "#FDE6D4", "calc_num_hover": "#F2F8FA", "skeleton": "#CEE4EC", "skeleton_soft": "#E5F2F6", "tab_bar": "#B4D9E4", "tab_hover": "#9AC8D6", "tab_active_bg": "#FFFFFF", "tab_active_fg": "#22313A", "tab_active_hover": "#F4F9FB", "tab_inactive_bg": "#238DB5", "tab_inactive_fg": "#FFFFFF", "tab_inactive_hover": "#1B7496", "tab_inactive_hover_fg": "#FFFFFF", "drawer_bg": "#F5FAFC", "toggle_on": "#F37321", "toggle_off": "#8FAEB9", "saturday": "#238DB5"}}, "orange": {"name": "오렌지", "subtitle": "오렌지·블랙", "swatch": "#E86A28", "swatch2": "#181A1F", "colors": {"alpha": 1.0, "grid_bg": null, "grid_line": null, "shell_border": "#E2E2E2", "bg": "#FAFAFA", "card": "#FFFFFF", "border": "#E2E2E2", "border_strong": "#C8C8C8", "primary": "#E86A28", "primary_hover": "#D1581A", "primary_soft": "#FFF4EC", "primary_soft_hover": "#FDE6D6", "primary_border": "#F5C8A8", "secondary": "#F3F3F3", "secondary_hover": "#E6E6E6", "text": "#181A1F", "text_muted": "#4B5058", "text_light": "#7D828A", "danger": "#D63B2F", "danger_soft": "#FEF2F2", "warning": "#C8640A", "warning_soft": "#FFF6EC", "success": "#237A4B", "success_soft": "#F0F9F4", "purple": "#23272E", "calc_op": "#FFF4EC", "calc_op_hover": "#FDE4D1", "calc_num_hover": "#F3F3F3", "skeleton": "#E8E8E8", "skeleton_soft": "#F4F4F4", "tab_bar": "#EEEEEE", "tab_hover": "#E2E2E2", "tab_active_bg": "#E86A28", "tab_active_fg": "#FFFFFF", "tab_active_hover": "#D1581A", "tab_inactive_bg": "#EEEEEE", "tab_inactive_fg": "#181A1F", "tab_inactive_hover": "#E2E2E2", "tab_inactive_hover_fg": "#181A1F", "drawer_bg": "#F7F7F7", "toggle_on": "#E86A28", "toggle_off": "#C8C8C8", "saturday": "#E86A28"}}};
+const DEFAULT_ICU_DRUGS = [{"id": "norepinephrine", "name": "노르에피네프린", "eng": "Norepinephrine", "category": "승압제", "amp_dose": 4.0, "amp_unit": "mg", "amp_vol": 4.0, "amp_count": 4, "fluid_name": "5% DW", "fluid_vol": 500.0, "mix_mode": "subtract", "rate_unit": "mcg/kg/min", "weight_based": true, "min_dose": 0.05, "start_dose": 0.1, "max_dose": 3.0, "step": 0.05, "note": "패혈성 쇼크 1차 승압제 (국내 표준: 4mg/4mL 또는 8mg/8mL)"}, {"id": "nicardipine", "name": "니카르디핀", "eng": "Nicardipine (Perdipine)", "category": "심혈관", "amp_dose": 10.0, "amp_unit": "mg", "amp_vol": 10.0, "amp_count": 5, "fluid_name": "5% DW", "fluid_vol": 250.0, "mix_mode": "subtract", "rate_unit": "mg/hr", "weight_based": false, "min_dose": 2.5, "start_dose": 5.0, "max_dose": 15.0, "step": 1.0, "note": "고혈압 응급 · 뇌출혈 혈압 조절 (표준 농도 0.2 mg/mL)"}, {"id": "nitroglycerin", "name": "니트로글리세린", "eng": "Nitroglycerin (NTG)", "category": "심혈관", "amp_dose": 50.0, "amp_unit": "mg", "amp_vol": 10.0, "amp_count": 1, "fluid_name": "5% DW", "fluid_vol": 250.0, "mix_mode": "subtract", "rate_unit": "mcg/min", "weight_based": false, "min_dose": 5.0, "start_dose": 10.0, "max_dose": 200.0, "step": 5.0, "note": "급성 폐부종 · 협심증 · 혈압 조절 (비흡착 라인 권장)"}, {"id": "dexmedetomidine", "name": "덱스메데토미딘", "eng": "Dexmedetomidine (Precedex)", "category": "진정·진통", "amp_dose": 200.0, "amp_unit": "mcg", "amp_vol": 2.0, "amp_count": 1, "fluid_name": "NS", "fluid_vol": 50.0, "mix_mode": "subtract", "rate_unit": "mcg/kg/hr", "weight_based": true, "min_dose": 0.2, "start_dose": 0.4, "max_dose": 1.4, "step": 0.1, "note": "호흡억제 적은 ICU 진정제 (표준 농도 4 mcg/mL)"}, {"id": "dobutamine", "name": "도부타민", "eng": "Dobutamine", "category": "승압제", "amp_dose": 250.0, "amp_unit": "mg", "amp_vol": 5.0, "amp_count": 2, "fluid_name": "5% DW", "fluid_vol": 500.0, "mix_mode": "subtract", "rate_unit": "mcg/kg/min", "weight_based": true, "min_dose": 2.0, "start_dose": 5.0, "max_dose": 20.0, "step": 1.0, "note": "심인성 쇼크 · 저심박출량 강심제"}, {"id": "dopamine", "name": "도파민", "eng": "Dopamine", "category": "승압제", "amp_dose": 200.0, "amp_unit": "mg", "amp_vol": 5.0, "amp_count": 2, "fluid_name": "5% DW", "fluid_vol": 500.0, "mix_mode": "subtract", "rate_unit": "mcg/kg/min", "weight_based": true, "min_dose": 2.0, "start_dose": 5.0, "max_dose": 20.0, "step": 1.0, "note": "서맥 동반 저혈압 (프리믹스 400mg/200mL 등은 제형 직접 수정)"}, {"id": "remifentanil", "name": "레미펜타닐", "eng": "Remifentanil (Ultiva)", "category": "진정·진통", "amp_dose": 5.0, "amp_unit": "mg", "amp_vol": 5.0, "amp_count": 1, "fluid_name": "NS", "fluid_vol": 50.0, "mix_mode": "subtract", "rate_unit": "mcg/kg/hr", "weight_based": true, "min_dose": 1.5, "start_dose": 3.0, "max_dose": 12.0, "step": 0.5, "note": "초단시간 작용 아편유사 진통제 (표준 농도 100 mcg/mL)"}, {"id": "midazolam", "name": "미다졸람", "eng": "Midazolam", "category": "진정·진통", "amp_dose": 15.0, "amp_unit": "mg", "amp_vol": 3.0, "amp_count": 3, "fluid_name": "NS", "fluid_vol": 50.0, "mix_mode": "subtract", "rate_unit": "mg/hr", "weight_based": false, "min_dose": 1.0, "start_dose": 2.0, "max_dose": 10.0, "step": 0.5, "note": "벤조디아제핀계 진정제 (신기능 저하 시 축적 주의)"}, {"id": "heparin", "name": "미분획 헤파린", "eng": "Unfractionated Heparin (UFH)", "display_eng": "UFH", "category": "혈당·기타", "amp_dose": 25000.0, "amp_unit": "U", "amp_vol": 5.0, "amp_count": 1, "fluid_name": "5% DW", "fluid_vol": 500.0, "mix_mode": "subtract", "rate_unit": "U/hr", "weight_based": false, "min_dose": 500.0, "start_dose": 1000.0, "max_dose": 2500.0, "step": 100.0, "note": "항응고 지속주입 (표준 농도 50 U/mL, aPTT 추적)"}, {"id": "vasopressin", "name": "바소프레신", "eng": "Vasopressin", "category": "승압제", "amp_dose": 20.0, "amp_unit": "U", "amp_vol": 1.0, "amp_count": 2, "fluid_name": "NS", "fluid_vol": 100.0, "mix_mode": "subtract", "rate_unit": "U/min", "weight_based": false, "min_dose": 0.01, "start_dose": 0.03, "max_dose": 0.04, "step": 0.01, "note": "패혈성 쇼크 2차 승압제 (보통 0.03 U/min 고정 투여)"}, {"id": "amiodarone", "name": "아미오다론", "eng": "Amiodarone", "category": "심혈관", "amp_dose": 150.0, "amp_unit": "mg", "amp_vol": 3.0, "amp_count": 6, "fluid_name": "5% DW", "locked_fluid": "5% DW", "fluid_vol": 500.0, "mix_mode": "subtract", "rate_unit": "mg/min", "weight_based": false, "min_dose": 0.5, "start_dose": 1.0, "max_dose": 1.0, "step": 0.5, "note": "⚠ 5% DW 전용 (NS 침전·불안정) · 1 mg/min 6시간 → 0.5 mg/min 18시간"}, {"id": "epinephrine", "name": "에피네프린", "eng": "Epinephrine", "category": "승압제", "amp_dose": 1.0, "amp_unit": "mg", "amp_vol": 1.0, "amp_count": 4, "fluid_name": "5% DW", "fluid_vol": 250.0, "mix_mode": "subtract", "rate_unit": "mcg/kg/min", "weight_based": true, "min_dose": 0.01, "start_dose": 0.05, "max_dose": 1.0, "step": 0.02, "note": "아나필락시스 · 불응성 쇼크 · 서맥"}, {"id": "insulin", "name": "인슐린", "eng": "Regular Insulin (RI)", "display_eng": "Regular Insulin", "category": "혈당·기타", "amp_dose": 100.0, "amp_unit": "U", "amp_vol": 1.0, "amp_count": 1, "fluid_name": "NS", "fluid_vol": 100.0, "mix_mode": "subtract", "rate_unit": "U/hr", "weight_based": false, "min_dose": 0.5, "start_dose": 2.0, "max_dose": 20.0, "step": 0.5, "note": "ICU 혈당 관리 · DKA/HHS (표준 농도 1 U/mL)"}, {"id": "fentanyl", "name": "펜타닐", "eng": "Fentanyl", "category": "진정·진통", "amp_dose": 500.0, "amp_unit": "mcg", "amp_vol": 10.0, "amp_count": 2, "fluid_name": "NS", "fluid_vol": 100.0, "mix_mode": "subtract", "rate_unit": "mcg/hr", "weight_based": false, "min_dose": 25.0, "start_dose": 50.0, "max_dose": 200.0, "step": 10.0, "note": "ICU 표준 진통제 (표준 농도 10 mcg/mL)"}, {"id": "furosemide", "name": "푸로세미드", "eng": "Furosemide (Lasix)", "category": "혈당·기타", "amp_dose": 20.0, "amp_unit": "mg", "amp_vol": 2.0, "amp_count": 5, "fluid_name": "NS", "fluid_vol": 100.0, "mix_mode": "subtract", "rate_unit": "mg/hr", "weight_based": false, "min_dose": 2.0, "start_dose": 5.0, "max_dose": 40.0, "step": 1.0, "note": "체액 과부하 지속주입 이뇨 (표준 농도 1 mg/mL)"}, {"id": "propofol", "name": "프로포폴 1%", "eng": "Propofol 1%", "category": "진정·진통", "amp_dose": 500.0, "amp_unit": "mg", "amp_vol": 50.0, "amp_count": 1, "fluid_name": "원액", "fluid_vol": 0.0, "mix_mode": "undiluted", "rate_unit": "mg/kg/hr", "weight_based": true, "min_dose": 0.3, "start_dose": 1.0, "max_dose": 4.0, "step": 0.2, "note": "원액 그대로 지속주입 (1% = 10 mg/mL, 12시간마다 라인 교체)"}];
+const DEFAULT_DILUTION_DRUGS = [{"id": "tmp_smx", "name": "TMP-SMX", "eng": "Trimethoprim-Sulfamethoxazole", "brand": "박트림 / 셉트린", "category": "항생제", "diluent": "5% DW 전용", "diluent_warn": true, "calc_type": "tmp_smx", "uses_weight": true, "uses_crcl": true, "has_restrict": true, "scenarios": [{"label": "PCP 폐렴 (TMP 15 mg/kg/day, q6h)", "mg_kg_day": 15.0, "freq": 4, "interval": "q6h"}, {"label": "PCP 중증 (TMP 20 mg/kg/day, q6h)", "mg_kg_day": 20.0, "freq": 4, "interval": "q6h"}, {"label": "일반 중증감염 (TMP 10 mg/kg/day, q8h)", "mg_kg_day": 10.0, "freq": 3, "interval": "q8h"}, {"label": "일반 요로/경증 (TMP 8 mg/kg/day, q12h)", "mg_kg_day": 8.0, "freq": 2, "interval": "q12h"}], "caution": "5% DW 전용 · 냉장금지(침전). 1Amp(TMP 80mg/5mL)당 125mL(6h 안정), 수액제한 시 75mL(2h 안정). CrCl 15~30은 50% 감량."}, {"id": "ganciclovir", "name": "간시클로버", "eng": "Ganciclovir", "brand": "싸이메빈", "category": "항바이러스·진균", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "ganciclovir", "uses_weight": true, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "CMV 유도요법 (5 mg/kg q12h 기준)", "mode": "induction"}, {"label": "CMV 유지요법 (5 mg/kg q24h 기준)", "mode": "maintenance"}], "caution": "최종 농도 ≤10 mg/mL · ≥60분 정주. 세포독성 약물 취급 주의. 호중구·혈소판 감소 추적."}, {"id": "ca_gluconate", "name": "글루콘산칼슘 10%", "eng": "Calcium Gluconate 10%", "brand": "칼슘글루코네이트", "category": "철분·전해질·영양", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "저칼슘혈증 보충 (1~2 g)", "dose": "1~2 g (10% 10~20mL)", "interval": "10~20분 정주", "fluid": "NS/D5W 100 mL", "mins": 20}, {"label": "고칼륨 심전도 변화 응급 (1 g)", "dose": "1 g (10% 10mL)", "interval": "2~5분 천천히 (ECG 감시)", "fluid": "원액 또는 NS 50 mL", "mins": 5}], "caution": "Ceftriaxone·중탄산나트륨·인산염과 혼합 절대 금지(침전). 디곡신 복용 시 서맥·부정맥 주의."}, {"id": "nafcillin", "name": "나프실린", "eng": "Nafcillin", "brand": "나프실린", "category": "항생제", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "MSSA 균혈증 / 심내막염 (2g q4h)", "dose": "2 g", "interval": "q4h", "fluid": "NS/D5W 100 mL", "mins": 45}, {"label": "일반 연조직 감염 (1~2g q6h)", "dose": "1~2 g", "interval": "q6h", "fluid": "NS/D5W 50~100 mL", "mins": 30}], "caution": "혈관 외 유출 시 조직괴사 및 심한 정맥염 위험(장기 투여 시 중심정맥관 권장). 신기능 감량 불필요."}, {"id": "levofloxacin", "name": "레보플록사신", "eng": "Levofloxacin", "brand": "크라비트", "category": "항생제", "diluent": "프리믹스 (NS / 5% DW)", "diluent_warn": false, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "폐렴 / 녹농균 (750mg 기준)", "rules": [[50, "750 mg", "q24h", "프리믹스 150 mL", 90, "표준 고용량"], [20, "750 mg", "q48h", "프리믹스 150 mL", 90, "CrCl 20~49 감량"], [0, "750 mg 첫회 → 500 mg", "q48h", "프리믹스 100 mL", 60, "CrCl <20 감량"]]}, {"label": "일반 감염 (500mg 기준)", "rules": [[50, "500 mg", "q24h", "프리믹스 100 mL", 60, "표준 용량"], [20, "500 mg 첫회 → 250 mg", "q24h", "프리믹스 50~100 mL", 60, "CrCl 20~49 감량"], [0, "500 mg 첫회 → 250 mg", "q48h", "프리믹스 50~100 mL", 60, "CrCl <20 감량"]]}], "caution": "500mg은 ≥60분, 750mg은 ≥90분 정주 필수(급속주입 시 저혈압 · QT 연장)."}, {"id": "levetiracetam", "name": "레비티라세탐", "eng": "Levetiracetam", "brand": "케프라주", "category": "신경·진통·기타", "diluent": "NS 또는 5% DW 또는 H/S", "diluent_warn": false, "calc_type": "weight_simple", "uses_weight": true, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "Status epilepticus Loading (60 mg/kg, 최대 4.5g)", "mg_kg": 60.0, "max_dose": 4500.0, "unit": "mg", "fluid": "NS/D5W 100 mL", "mins": 15, "interval": "단회 Loading"}, {"label": "표준 유지 (500~1000 mg q12h)", "fixed_dose": "500~1,000 mg", "unit": "mg", "fluid": "NS/D5W 100 mL", "mins": 15, "interval": "q12h", "renal_note": "CrCl 50~80: 500~1000 q12h / 30~50: 250~750 q12h / <30: 250~500 q12h"}], "caution": "15분 정주. 신배설 약물로 유지요법 시 CrCl에 따른 감량 필요."}, {"id": "remdesivir", "name": "렘데시비르", "eng": "Remdesivir", "brand": "베클루리", "category": "항바이러스·진균", "diluent": "NS 전용", "diluent_warn": true, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "Day 1 Loading (200 mg)", "dose": "200 mg", "interval": "Day 1 단회", "fluid": "NS 250 mL", "mins": 60}, {"label": "Day 2~ 유지 (100 mg q24h)", "dose": "100 mg", "interval": "q24h", "fluid": "NS 100 mL", "mins": 45}], "caution": "NS 전용(타 수액 금지). 30~120분 정주. 서맥·과민반응 및 간수치(AST/ALT) 추적."}, {"id": "ambisome", "name": "리포솜 암포테리신 B", "eng": "Liposomal Amphotericin B", "brand": "암비솜", "category": "항바이러스·진균", "diluent": "5% DW 전용 (NS 절대 금지!)", "diluent_warn": true, "calc_type": "weight_simple", "uses_weight": true, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "표준 침습성 진균 (3 mg/kg/day)", "mg_kg": 3.0, "unit": "mg", "fluid": "5% DW 250 mL (0.2~2 mg/mL)", "mins": 120, "interval": "q24h"}, {"label": "중증 / 털곰팡이·뇌수막염 (5 mg/kg/day)", "mg_kg": 5.0, "unit": "mg", "fluid": "5% DW 250~500 mL (0.2~2 mg/mL)", "mins": 120, "interval": "q24h"}], "caution": "NS 접촉 시 즉시 침전! 투여 전후 반드시 5% DW 플러싱. 5μm 필터 사용. K⁺·Mg²⁺·Cr 추적."}, {"id": "meropenem", "name": "메로페넴", "eng": "Meropenem", "brand": "메로펜", "category": "항생제", "diluent": "NS 권장 (D5W 안정성 짧음)", "diluent_warn": true, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "표준 중증 감염 (1g q8h 기준)", "rules": [[51, "1 g", "q8h", "NS 100 mL", 30, "표준 용량"], [26, "1 g", "q12h", "NS 100 mL", 30, "CrCl 26~50 감량"], [10, "500 mg", "q12h", "NS 50 mL", 30, "CrCl 10~25 감량"], [0, "500 mg", "q24h", "NS 50 mL", 30, "CrCl <10 감량"]]}, {"label": "연장주입 EI (3시간 정주)", "rules": [[51, "1 g", "q8h (3시간 연장주입)", "NS 100 mL", 180, "NS 실온 4시간 안정"], [26, "1 g", "q12h (3시간 연장주입)", "NS 100 mL", 180, "CrCl 26~50 감량"], [0, "500 mg", "q12~24h (3시간 연장주입)", "NS 50 mL", 180, "CrCl ≤25 감량"]]}, {"label": "세균성 수막염 (2g q8h 기준)", "rules": [[51, "2 g", "q8h", "NS 100 mL", 30, "수막염 고용량"], [26, "2 g", "q12h", "NS 100 mL", 30, "CrCl 26~50 감량"], [0, "1 g", "q12~24h", "NS 100 mL", 30, "CrCl ≤25 감량"]]}], "caution": "Valproate와 병용 절대 금기(발프로산 농도 급감 → 발작). 연장주입 시 반드시 NS 사용."}, {"id": "metronidazole", "name": "메트로니다졸", "eng": "Metronidazole", "brand": "후라질", "category": "항생제", "diluent": "프리믹스 (추가 희석 불필요)", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "표준 혐기성 / CDI (500mg q8h)", "dose": "500 mg", "interval": "q8h", "fluid": "프리믹스 100 mL", "mins": 45}], "caution": "냉장 보관 금지(침전). 중증 간부전 시 50% 감량 고려. 음주 금기."}, {"id": "mpd_pulse", "name": "메틸프레드니솔론 펄스", "eng": "Methylprednisolone Pulse", "brand": "솔루메드롤 고용량", "category": "신경·진통·기타", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "고용량 펄스 (1,000 mg q24h × 3~5일)", "dose": "1,000 mg", "interval": "q24h × 3~5일", "fluid": "NS/D5W 250 mL", "mins": 60}, {"label": "중등도 펄스 (500 mg q24h × 3~5일)", "dose": "500 mg", "interval": "q24h × 3~5일", "fluid": "NS/D5W 100 mL", "mins": 45}], "caution": "급속주입(10분 이내) 시 치명적 부정맥·서맥·심정지 보고 → 최소 30~60분 정주. 혈당·혈압 감시."}, {"id": "ivig", "name": "면역글로불린 (IVIG)", "eng": "Intravenous Immunoglobulin", "brand": "리브감마 / 아이비글로불린", "category": "철분·전해질·영양", "diluent": "원액 (전용 라인 단독 투여)", "diluent_warn": true, "calc_type": "ivig", "uses_weight": true, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "5일 분할 (0.4 g/kg/day × 5일)", "g_kg": 0.4, "days": 5}, {"label": "2일 분할 (1.0 g/kg/day × 2일)", "g_kg": 1.0, "days": 2}], "caution": "단독 라인 투여. 첫 30분 0.5 mL/kg/hr 시작 → 30분마다 증량(최대 3~5 mL/kg/hr). 신손상·혈전 주의."}, {"id": "micafungin", "name": "미카펀진", "eng": "Micafungin", "brand": "마이카민", "category": "항바이러스·진균", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "칸디다혈증 (100mg q24h)", "dose": "100 mg", "interval": "q24h", "fluid": "NS/D5W 100 mL", "mins": 60}, {"label": "식도 칸디다증 (150mg q24h)", "dose": "150 mg", "interval": "q24h", "fluid": "NS/D5W 100 mL", "mins": 60}, {"label": "예방적 투여 (50mg q24h)", "dose": "50 mg", "interval": "q24h", "fluid": "NS/D5W 100 mL", "mins": 60}], "caution": "투여 전 라인 NS 플러싱. 차광 유지. 신기능·경중등도 간기능 감량 불필요."}, {"id": "vancomycin", "name": "반코마이신", "eng": "Vancomycin", "brand": "반코마이신", "category": "항생제", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "vancomycin", "uses_weight": true, "uses_crcl": true, "has_restrict": true, "scenarios": [{"label": "표준 유지 (15 mg/kg)", "mg_kg": 15.0, "max_dose": 2000.0}, {"label": "중증 / Loading (20~25 mg/kg)", "mg_kg": 20.0, "max_dose": 2500.0}], "caution": "표준 농도 ≤5 mg/mL (수액제한 시 중심정맥 ≤10 mg/mL). ≤10~15 mg/min 투여(Red man syndrome). TDM(AUC/MIC) 추적."}, {"id": "valproate", "name": "발프로산 IV", "eng": "Valproate Sodium", "brand": "데파킨주", "category": "신경·진통·기타", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "weight_simple", "uses_weight": true, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "뇌전증지속증 Loading (40 mg/kg, 최대 3g)", "mg_kg": 40.0, "max_dose": 3000.0, "unit": "mg", "fluid": "NS/D5W 100 mL", "mins": 15, "interval": "단회 Loading (≤6 mg/kg/min)"}, {"label": "일반 Loading (20 mg/kg)", "mg_kg": 20.0, "max_dose": 2000.0, "unit": "mg", "fluid": "NS/D5W 100 mL", "mins": 15, "interval": "단회 Loading"}], "caution": "Carbapenem계(메로페넴 등)와 병용 절대 금기! 고암모니아혈증·간독성·혈소판감소 주의."}, {"id": "cefazolin", "name": "세파졸린", "eng": "Cefazolin", "brand": "세파졸린", "category": "항생제", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "MSSA 균혈증 / 일반 감염 (2g q8h)", "rules": [[35, "2 g", "q8h", "NS/D5W 100 mL", 30, "표준 용량"], [11, "1~2 g", "q12h", "NS/D5W 100 mL", 30, "CrCl 11~34 감량"], [0, "1 g", "q24h", "NS/D5W 50 mL", 30, "CrCl ≤10 감량"]]}, {"label": "수술 예방적 항생제 (단회)", "rules": [[0, "2 g (≥120kg 시 3 g)", "절개 30~60분 전 단회", "NS/D5W 50~100 mL", 30, "수술 4시간 경과 시 재투여"]]}], "caution": "1g은 3~5분 천천히 IV push도 가능. MSSA 중증 감염 시 2g q8h 권장."}, {"id": "cefepime", "name": "세페핌", "eng": "Cefepime", "brand": "맥스핌", "category": "항생제", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "중증 / 열성호중구감소증 (2g 기준)", "rules": [[60, "2 g", "q8h", "NS/D5W 100 mL", 30, "표준 고용량"], [30, "2 g", "q12h", "NS/D5W 100 mL", 30, "CrCl 30~60 감량"], [11, "2 g", "q24h", "NS/D5W 100 mL", 30, "CrCl 11~29 감량"], [0, "1 g", "q24h", "NS/D5W 50 mL", 30, "CrCl ≤10 감량 (뇌병증 주의)"]]}, {"label": "일반 중등도 감염 (1~2g q12h 기준)", "rules": [[60, "2 g", "q12h", "NS/D5W 100 mL", 30, "표준 용량"], [30, "2 g", "q24h", "NS/D5W 100 mL", 30, "CrCl 30~60 감량"], [11, "1 g", "q24h", "NS/D5W 50 mL", 30, "CrCl 11~29 감량"], [0, "500 mg", "q24h", "NS/D5W 50 mL", 30, "CrCl ≤10 감량"]]}], "caution": "신기능 저하 시 미감량하면 Cefepime 유발 뇌병증(의식저하·근간대경련) 위험 매우 높음."}, {"id": "ceftriaxone", "name": "세프트리악손", "eng": "Ceftriaxone", "brand": "로세핀", "category": "항생제", "diluent": "NS 또는 5% DW (Ca 수액 금기)", "diluent_warn": true, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "일반 감염 (2g q24h)", "dose": "2 g", "interval": "q24h", "fluid": "NS/D5W 100 mL", "mins": 30}, {"label": "경증 / 요로감염 (1g q24h)", "dose": "1 g", "interval": "q24h", "fluid": "NS/D5W 50 mL", "mins": 30}, {"label": "세균성 수막염 (2g q12h)", "dose": "2 g", "interval": "q12h", "fluid": "NS/D5W 100 mL", "mins": 30}], "caution": "H/S(하트만) 등 칼슘 함유 수액·TPN과 절대 배합금기(치명적 침전). 신기능 감량 불필요."}, {"id": "acetaminophen_iv", "name": "아세트아미노펜 IV", "eng": "Acetaminophen IV", "brand": "파세타 / 프로파세타몰", "category": "신경·진통·기타", "diluent": "프리믹스 1g/100mL (프로파세타몰은 NS/D5W 100mL)", "diluent_warn": false, "calc_type": "acetaminophen", "uses_weight": true, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "아세트아미노펜 IV (파세타 등)", "is_propa": false}, {"label": "프로파세타몰 IV (데노간 등, 1g = AAP 500mg)", "is_propa": true}], "caution": "15분 정주. ≥50kg은 1회 1g(최대 4g/day), <50kg은 15 mg/kg(최대 3g/day). 간부전 시 감량."}, {"id": "acyclovir", "name": "아시클로버", "eng": "Acyclovir", "brand": "조비락스", "category": "항바이러스·진균", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "acyclovir", "uses_weight": true, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "대상포진(VZV) / HSV 뇌염 (10 mg/kg)", "mg_kg": 10.0}, {"label": "단순포진(HSV) 점막피부 (5 mg/kg)", "mg_kg": 5.0}], "caution": "최종 농도 ≤7 mg/mL 필수 · ≥60분 정주 · 냉장금지. 비만 시 이상체중(IBW) 적용. 결정뇨 예방 수액공급."}, {"id": "azithromycin", "name": "아지스로마이신", "eng": "Azithromycin", "brand": "지스로맥스", "category": "항생제", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "표준 농도 2 mg/mL (1시간)", "dose": "500 mg", "interval": "q24h", "fluid": "NS/D5W 250 mL", "mins": 60}, {"label": "저농도 1 mg/mL (정맥염 민감 시, 3시간)", "dose": "500 mg", "interval": "q24h", "fluid": "NS/D5W 500 mL", "mins": 180}], "caution": "2 mg/mL 초과 농도 및 IV Bolus 절대 금지(심한 국소 정맥염 · QT 연장)."}, {"id": "albumin_20", "name": "알부민 20%", "eng": "Albumin 20%", "brand": "알부민 20%", "category": "철분·전해질·영양", "diluent": "원액 그대로 (희석 불필요)", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "일반 투여 (100 mL, 1~2시간)", "dose": "20% 100 mL (20 g)", "interval": "1~2시간 정주", "fluid": "원액 100 mL", "mins": 90}, {"label": "폐부종·심부전 고위험 (100 mL, 3~4시간)", "dose": "20% 100 mL (20 g)", "interval": "3~4시간 저속 정주", "fluid": "원액 100 mL", "mins": 210}], "caution": "멸균주사용수 희석 절대 금지(용혈). 대량 복수천자 시 복수 1L당 6~8g 보충."}, {"id": "ampicillin", "name": "암피실린", "eng": "Ampicillin", "brand": "암피실린", "category": "항생제", "diluent": "NS 전용 권장 (D5W 불안정)", "diluent_warn": true, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "리스테리아 수막염 / 심내막염 (2g q4h)", "rules": [[50, "2 g", "q4h", "NS 100 mL", 30, "표준 고용량"], [10, "2 g", "q6~8h", "NS 100 mL", 30, "CrCl 10~49 감량"], [0, "2 g", "q12h", "NS 100 mL", 30, "CrCl <10 감량"]]}, {"label": "일반 장구균 감염 (2g q6h)", "rules": [[50, "2 g", "q6h", "NS 100 mL", 30, "표준 용량"], [10, "2 g", "q8~12h", "NS 100 mL", 30, "CrCl 10~49 감량"], [0, "2 g", "q12~24h", "NS 100 mL", 30, "CrCl <10 감량"]]}], "caution": "D5W에서 빠르게 불활성화됨. 조제 후 1~2시간 내 투여. 급속주입 시 발작 위험."}, {"id": "amp_sulbactam", "name": "암피실린-설박탐", "eng": "Ampicillin-Sulbactam", "brand": "유나신", "category": "항생제", "diluent": "NS 권장 (D5W 안정성 낮음)", "diluent_warn": true, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "표준 (3g q6h 기준)", "rules": [[30, "3 g", "q6h", "NS 100 mL", 30, "표준 용량"], [15, "3 g", "q12h", "NS 100 mL", 30, "CrCl 15~29 감량"], [0, "3 g", "q24h", "NS 100 mL", 30, "CrCl <15 감량"]]}, {"label": "CRAB 고용량 (3g q4h / 4시간 연장)", "rules": [[30, "3 g", "q4h (또는 4시간 연장주입)", "NS 100 mL", 240, "CRAB 고용량 프로토콜"], [0, "3 g", "q6~8h", "NS 100 mL", 60, "신기능 저하 시 조정"]]}], "caution": "NS에서는 실온 8시간 안정, D5W에서는 2시간 내 투여 필요."}, {"id": "ertapenem", "name": "에르타페넴", "eng": "Ertapenem", "brand": "인반즈", "category": "항생제", "diluent": "NS 전용 (포도당 수액 불가)", "diluent_warn": true, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "ESBL / 복강내·요로감염 (q24h)", "rules": [[31, "1 g", "q24h", "NS 50 mL", 30, "표준 용량"], [0, "500 mg", "q24h", "NS 50 mL", 30, "CrCl ≤30 감량"]]}], "caution": "5% DW 등 포도당 함유 수액 사용 절대 금지! 조제 후 6시간 이내 투여. 녹농균 커버 불가."}, {"id": "kcl", "name": "염화칼륨 (KCl)", "eng": "Potassium Chloride", "brand": "KCl", "category": "철분·전해질·영양", "diluent": "NS 권장 (D5W는 K⁺ 일시 하강 가능)", "diluent_warn": true, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "말초정맥 20 mEq (40 mEq/L, 5 mEq/hr)", "dose": "KCl 20 mEq", "interval": "4시간 정주", "fluid": "NS 500 mL", "mins": 240}, {"label": "말초정맥 40 mEq (40 mEq/L, 10 mEq/hr)", "dose": "KCl 40 mEq", "interval": "4시간 정주", "fluid": "NS 1,000 mL", "mins": 240}, {"label": "중심정맥 20 mEq (응급, 10~20 mEq/hr)", "dose": "KCl 20 mEq", "interval": "1~2시간 (ECG 감시)", "fluid": "NS 100 mL", "mins": 90}], "caution": "원액 IV Push 절대 금지(심정지)! 말초 최대 농도 40 mEq/L · 최대 속도 10 mEq/hr 준수."}, {"id": "na_phos", "name": "인산나트륨 (Na-Phos)", "eng": "Sodium Phosphate", "brand": "소듐포스페이트", "category": "철분·전해질·영양", "diluent": "NS 또는 5% DW (Ca 수액 금기)", "diluent_warn": true, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "경~중등도 (15 mmol, Na⁺ 20mEq 함유)", "dose": "15 mmol (Na⁺ 20 mEq)", "interval": "4시간 정주", "fluid": "NS/D5W 250 mL", "mins": 240}, {"label": "중증 저인산혈증 (30 mmol, Na⁺ 40mEq 함유)", "dose": "30 mmol (Na⁺ 40 mEq)", "interval": "6시간 정주", "fluid": "NS/D5W 500 mL", "mins": 360}], "caution": "혈청 K⁺ ≥4.0인 저인산혈증 시 선택. 칼슘 수액 혼합 금지. 급속주입 시 저칼슘혈증·테타니."}, {"id": "k_phos", "name": "인산칼륨 (K-Phos)", "eng": "Potassium Phosphate", "brand": "포타슘포스페이트", "category": "철분·전해질·영양", "diluent": "NS 또는 5% DW (Ca 수액 금기)", "diluent_warn": true, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "경~중등도 (15 mmol, K⁺ 22mEq 함유)", "dose": "15 mmol (K⁺ 22 mEq)", "interval": "4시간 정주", "fluid": "NS/D5W 250 mL", "mins": 240}, {"label": "중증 저인산혈증 (30 mmol, K⁺ 44mEq 함유)", "dose": "30 mmol (K⁺ 44 mEq)", "interval": "6시간 정주", "fluid": "NS/D5W 500 mL", "mins": 360}], "caution": "혈청 K⁺ <4.0일 때 선택 (≥4.0이면 Na-Phos!). H/S 등 칼슘 수액과 혼합 절대 금지. ≤7.5 mmol/hr."}, {"id": "iv_ppi", "name": "정주 PPI (에소메프라졸/판토프라졸)", "eng": "Esomeprazole / Pantoprazole IV", "brand": "넥시움 / 판토록", "category": "신경·진통·기타", "diluent": "NS 권장 (또는 5% DW)", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "일반 궤양 / 금식 (40 mg q24h)", "dose": "40 mg", "interval": "q24h", "fluid": "NS 100 mL", "mins": 20}, {"label": "상부위장관 출혈 Loading (80 mg)", "dose": "80 mg", "interval": "단회 30분 후 8 mg/hr 지속", "fluid": "NS 100 mL", "mins": 30}, {"label": "상부위장관 출혈 지속주입 (8 mg/hr)", "dose": "80 mg (0.8 mg/mL)", "interval": "10 mL/hr 지속 (72시간)", "fluid": "NS 100 mL", "mins": 600}], "caution": "판토프라졸은 NS 안정성이 우수. 전용 라인 또는 투여 전후 플러싱 권장."}, {"id": "venoferrum", "name": "철 수크로스", "eng": "Iron Sucrose", "brand": "베노훼럼", "category": "철분·전해질·영양", "diluent": "NS 전용", "diluent_warn": true, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "100 mg (1 Amp, 주 1~3회)", "dose": "100 mg (1 Amp)", "interval": "주 1~3회", "fluid": "NS 100 mL", "mins": 20}, {"label": "200 mg (2 Amp, 주 1~2회)", "dose": "200 mg (2 Amp)", "interval": "주 1~2회", "fluid": "NS 200 mL", "mins": 30}], "caution": "NS 전용. 1회 최대 200mg 권장. 혈관 외 유출 시 피부 갈색 착색 주의."}, {"id": "caspofungin", "name": "카스포펀진", "eng": "Caspofungin", "brand": "칸시다스", "category": "항바이러스·진균", "diluent": "NS 또는 H/S (포도당 수액 금지!)", "diluent_warn": true, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "Day 1 Loading (70 mg)", "dose": "70 mg", "interval": "Day 1 단회", "fluid": "NS 250 mL", "mins": 60}, {"label": "유지 용량 (50 mg q24h)", "dose": "50 mg", "interval": "q24h", "fluid": "NS 250 mL (수액제한 100 mL)", "mins": 60}, {"label": "중등도 간부전 Child B (35 mg q24h)", "dose": "35 mg", "interval": "q24h", "fluid": "NS 100~250 mL", "mins": 60}], "caution": "5% DW 등 포도당 함유 수액 절대 사용 금지(불안정). IV Bolus 금지."}, {"id": "ketorolac", "name": "케토롤락", "eng": "Ketorolac", "brand": "타라신 / 케로민", "category": "신경·진통·기타", "diluent": "원액 IV push 또는 NS 50mL", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "성인 <65세 & ≥50kg (30 mg q6h)", "dose": "30 mg", "interval": "q6h (최대 120mg/day)", "fluid": "원액 ≥15초 또는 NS 50 mL", "mins": 15}, {"label": "≥65세 또는 <50kg 또는 신저하 (15 mg q6h)", "dose": "15 mg", "interval": "q6h (최대 60mg/day)", "fluid": "원액 ≥15초 또는 NS 50 mL", "mins": 15}], "caution": "총 투여기간 5일 이내 제한. 위장관 출혈·신손상·출혈 위험 환자 금기."}, {"id": "colistin", "name": "콜리스틴", "eng": "Colistimethate Sodium (Colistin)", "brand": "콜리스틴", "category": "항생제", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "유지 용량 (CBA 기준, Loading 300mg 후)", "rules": [[80, "180 mg CBA (540만 IU)", "q12h", "NS/D5W 100 mL", 45, "CrCl ≥80 유지"], [50, "150 mg CBA (450만 IU)", "q12h", "NS/D5W 100 mL", 45, "CrCl 50~79 유지"], [30, "110~125 mg CBA (350만 IU)", "q12h", "NS/D5W 100 mL", 45, "CrCl 30~49 감량"], [10, "75~100 mg CBA (250만 IU)", "q12h", "NS/D5W 50 mL", 45, "CrCl 10~29 감량"], [0, "65 mg CBA (200만 IU)", "q12h (HD 후 보충)", "NS/D5W 50 mL", 45, "CrCl <10 감량"]]}, {"label": "초기 Loading (신기능 무관 1회)", "rules": [[0, "300 mg CBA (900만 IU)", "초회 1회 Loading", "NS/D5W 100 mL", 60, "12시간 후 유지 시작"]]}], "caution": "CBA mg과 IU 단위 혼동 절대 주의 (150mg CBA ≈ 450만 IU). 신독성·신경독성 추적 필수."}, {"id": "teicoplanin", "name": "테이코플라닌", "eng": "Teicoplanin", "brand": "타고시드", "category": "항생제", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "weight_simple", "uses_weight": true, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "일반 MRSA (6 mg/kg)", "mg_kg": 6.0, "unit": "mg", "fluid": "NS/D5W 100 mL", "mins": 30, "interval": "Loading q12h×3회 → 유지 q24h", "renal_note": "4일째부터 CrCl 30~80은 q48h, <30은 q72h"}, {"label": "중증 / 골관절·심내막염 (12 mg/kg)", "mg_kg": 12.0, "unit": "mg", "fluid": "NS/D5W 100 mL", "mins": 30, "interval": "Loading q12h×3~5회 → 유지 q24h", "renal_note": "4일째부터 CrCl 30~80은 q48h, <30은 q72h"}], "caution": "용해 시 거품이 심하므로 세게 흔들지 말고 부드럽게 굴려서 용해(거품 시 15분 방치)."}, {"id": "tranexamic", "name": "트라넥삼산", "eng": "Tranexamic Acid (TXA)", "brand": "도란사민", "category": "신경·진통·기타", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "외상/출혈 Loading (1 g, 10~15분)", "dose": "1 g (1,000 mg)", "interval": "단회 (≤100 mg/min)", "fluid": "NS/D5W 100 mL", "mins": 15}, {"label": "외상/출혈 유지 (1 g, 8시간 지속)", "dose": "1 g (1,000 mg)", "interval": "8시간 지속주입", "fluid": "NS/D5W 500 mL", "mins": 480}], "caution": "급속주입 시 저혈압. 혈전색전증 위험·지주막하출혈·활동성 혈뇨(요관폐색) 주의."}, {"id": "thiamine", "name": "티아민 (비타민 B1)", "eng": "Thiamine", "brand": "티아민 / 비타민 B1", "category": "철분·전해질·영양", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "베르니케 뇌병증 (500mg q8h × 3일)", "dose": "500 mg", "interval": "q8h (3일 후 250mg q24h)", "fluid": "NS/D5W 100 mL", "mins": 30}, {"label": "일반 보충 / 예방 (100mg q24h)", "dose": "100 mg", "interval": "q24h", "fluid": "NS/D5W 100 mL", "mins": 30}], "caution": "베르니케 의심 시 포도당 수액 투여 전 또는 동시에 투여 필수."}, {"id": "penicillin_g", "name": "페니실린 G", "eng": "Penicillin G Potassium", "brand": "페니실린 G", "category": "항생제", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "신경매독 / 심내막염 (400만 U q4h)", "rules": [[50, "400만 U", "q4h", "NS/D5W 100 mL", 45, "표준 고용량"], [10, "300만 U", "q4~6h", "NS/D5W 100 mL", 45, "CrCl 10~49 감량"], [0, "200만 U", "q6h", "NS/D5W 100 mL", 45, "CrCl <10 감량"]]}], "caution": "100만 U당 칼륨(K⁺) 약 1.7 mEq 함유 → 고용량·신부전 시 고칼륨혈증 및 발작 주의."}, {"id": "phenytoin", "name": "페니토인", "eng": "Phenytoin", "brand": "페니토인주", "category": "신경·진통·기타", "diluent": "NS 전용 (5% DW 절대 금지!)", "diluent_warn": true, "calc_type": "phenytoin", "uses_weight": true, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "성인 Loading (20 mg/kg, ≤50 mg/min)", "mg_kg": 20.0, "max_rate": 50.0}, {"label": "고령/심질환 Loading (15 mg/kg, ≤25 mg/min)", "mg_kg": 15.0, "max_rate": 25.0}], "caution": "5% DW 접촉 시 즉시 결정 침전! 투여 전후 NS 플러싱 + 0.22μm 필터 필수. ECG/BP 감시. Purple glove 주의."}, {"id": "peramivir", "name": "페라미비르", "eng": "Peramivir", "brand": "페라미플루", "category": "항바이러스·진균", "diluent": "NS 또는 5% DW (프리믹스)", "diluent_warn": false, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "성인 인플루엔자 표준 (300mg 단회)", "rules": [[50, "300 mg", "단회 투여", "프리믹스 100 mL", 20, "표준 용량 (≥15분)"], [30, "100 mg", "단회 투여", "NS 100 mL", 20, "CrCl 30~49 감량"], [10, "50 mg", "단회 투여", "NS 100 mL", 20, "CrCl 10~29 감량"], [0, "50 mg (투석 후)", "단회 투여", "NS 100 mL", 20, "CrCl <10 감량"]]}, {"label": "중증 / 합병증 고위험 (600mg 단회)", "rules": [[50, "600 mg", "단회 투여", "프리믹스 200 mL (100mL×2)", 30, "중증 고용량"], [30, "200 mg", "단회 투여", "NS 100 mL", 20, "CrCl 30~49 감량"], [0, "100 mg", "단회 투여", "NS 100 mL", 20, "CrCl <30 감량"]]}], "caution": "증상 발현 48시간 이내 투여 권장. 최소 15분 이상 점적정주."}, {"id": "ferinject", "name": "페릭 카르복시말토스", "eng": "Ferric Carboxymaltose", "brand": "페린젝트", "category": "철분·전해질·영양", "diluent": "NS 전용", "diluent_warn": true, "calc_type": "ferinject", "uses_weight": true, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "Hb < 10 g/dL (중증 빈혈)", "hb_low": true}, {"label": "Hb ≥ 10 g/dL (경~중등도 빈혈)", "hb_low": false}], "caution": "NS 전용(최종농도 ≥2 mg/mL, 250mL 초과 금지). 1회 최대 min(20mg/kg, 1000mg), 주 1회. 저인산혈증 주의."}, {"id": "fosphenytoin", "name": "포스페니토인", "eng": "Fosphenytoin", "brand": "세레빅스", "category": "신경·진통·기타", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "weight_simple", "uses_weight": true, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "Status epilepticus Loading (20 mg PE/kg)", "mg_kg": 20.0, "max_dose": 1500.0, "unit": "mg PE", "fluid": "NS/D5W 100 mL", "mins": 15, "interval": "단회 Loading (≤150 mg PE/min)"}], "caution": "반드시 PE(Phenytoin Equivalents) 단위로 처방! ECG/BP 모니터링. 회음부 소양감 발생 시 속도 감속."}, {"id": "fluconazole", "name": "플루코나졸", "eng": "Fluconazole", "brand": "디푸루칸", "category": "항바이러스·진균", "diluent": "프리믹스 (추가 희석 불필요)", "diluent_warn": false, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "칸디다혈증 유지 (400mg q24h 기준)", "rules": [[51, "400 mg", "q24h (첫날 800mg Loading)", "프리믹스 200 mL", 120, "≤200 mg/hr"], [0, "200 mg", "q24h (첫날 800mg Loading 후 50% 감량)", "프리믹스 100 mL", 60, "CrCl ≤50 감량"]]}, {"label": "식도/요로 칸디다 (200mg q24h 기준)", "rules": [[51, "200 mg", "q24h", "프리믹스 100 mL", 60, "≤200 mg/hr"], [0, "100 mg", "q24h", "프리믹스 50 mL", 60, "CrCl ≤50 감량"]]}], "caution": "최대 주입속도 200 mg/hr 준수. QT 연장 및 CYP 상호작용(와파린·타크로리무스) 확인."}, {"id": "pip_tazo", "name": "피페라실린-타조박탐", "eng": "Piperacillin-Tazobactam", "brand": "타조신", "category": "항생제", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "renal_table", "uses_weight": false, "uses_crcl": true, "has_restrict": false, "scenarios": [{"label": "표준 (원내폐렴/녹농균, 30분)", "rules": [[40, "4.5 g", "q6h", "NS/D5W 100 mL", 30, "표준 용량"], [20, "3.375 g", "q6h", "NS/D5W 100 mL", 30, "CrCl 20~40 감량"], [0, "2.25 g", "q6h", "NS/D5W 50 mL", 30, "CrCl <20 감량"]]}, {"label": "일반 감염 (30분)", "rules": [[40, "4.5 g", "q8h", "NS/D5W 100 mL", 30, "표준 용량"], [20, "2.25 g", "q6h", "NS/D5W 50 mL", 30, "CrCl 20~40 감량"], [0, "2.25 g", "q8h", "NS/D5W 50 mL", 30, "CrCl <20 감량"]]}, {"label": "연장주입 EI (중증/녹농균, 4시간)", "rules": [[20, "4.5 g", "q8h (4시간 연장주입)", "NS/D5W 100 mL", 240, "연장주입 프로토콜"], [0, "4.5 g", "q12h (4시간 연장주입)", "NS/D5W 100 mL", 240, "CrCl <20 연장주입 감량"]]}], "caution": "아미노글리코사이드와 동일 라인 혼합 금지(불활성화). 신기능 저하 시 감량 필수."}, {"id": "mgso4", "name": "황산마그네슘", "eng": "Magnesium Sulfate (MgSO₄)", "brand": "마그네신", "category": "철분·전해질·영양", "diluent": "NS 또는 5% DW", "diluent_warn": false, "calc_type": "fixed", "uses_weight": false, "uses_crcl": false, "has_restrict": false, "scenarios": [{"label": "경~중등도 저마그네슘 (2 g)", "dose": "MgSO₄ 2 g (10% 20mL)", "interval": "1~2시간 정주", "fluid": "NS/D5W 100 mL", "mins": 90}, {"label": "중증 저마그네슘 ≤1.0 (4 g)", "dose": "MgSO₄ 4 g (10% 40mL)", "interval": "4시간 정주", "fluid": "NS/D5W 250 mL", "mins": 240}, {"label": "Torsades de Pointes 응급 (2 g)", "dose": "MgSO₄ 2 g", "interval": "5~15분 응급 정주", "fluid": "NS/D5W 50 mL", "mins": 10}], "caution": "CrCl <30 시 50% 감량 및 심부건반사(DTR)·혈중 Mg 추적. 급속주입 시 홍조·저혈압."}];
+
+const UNIT_FACTORS = {
+  weight: { kg: 1.0, lbs: 0.45359237 },
+  height: { cm: 1.0, m: 100.0, in: 2.54 },
+  cr: { "mg/dL": 1.0, "umol/L": 1 / 88.4 },
+  na: { "mEq/L": 1.0, "mmol/L": 1.0 },
+  k: { "mEq/L": 1.0, "mmol/L": 1.0 },
+  osm: { "mOsm/kg": 1.0, "mmol/kg": 1.0 }
+};
+
+const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+
+const prefersReducedMotion = () =>
+  window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function hapticTick(ms = 8) {
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+}
+
+function projectMomentum(vPxPerSec, decel = 0.998) {
+  return (vPxPerSec / 1000) * decel / (1 - decel);
+}
+
+function rubberband(overshoot, dimension, constant = 0.55) {
+  return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
+}
+
+function createSpring(initialVal, onUpdate) {
+  let value = initialVal;
+  let target = initialVal;
+  let velocity = 0;
+  let dampingRatio = 1.0;
+  let response = 0.34;
+  let rafId = null;
+  let lastTs = 0;
+  let doneCb = null;
+
+  function tick(now) {
+    const dt = Math.min(0.025, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+    const omega = (2 * Math.PI) / Math.max(0.08, response);
+    const stiffness = omega * omega;
+    const damping = 2 * dampingRatio * omega;
+    const accel = -stiffness * (value - target) - damping * velocity;
+    velocity += accel * dt;
+    value += velocity * dt;
+
+    if (Math.abs(target - value) < 0.08 && Math.abs(velocity) < 0.4) {
+      value = target;
+      velocity = 0;
+      rafId = null;
+      onUpdate(value);
+      if (doneCb) { const cb = doneCb; doneCb = null; cb(); }
+      return;
+    }
+    onUpdate(value);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  return {
+    get value() { return value; },
+    get velocity() { return velocity; },
+    setImmediate(v) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      value = v; target = v; velocity = 0; doneCb = null;
+      onUpdate(value);
+    },
+    animateTo(newTarget, opts = {}) {
+      target = newTarget;
+      if (typeof opts.velocity === "number") velocity = opts.velocity;
+      dampingRatio = opts.dampingRatio ?? 1.0;
+      response = opts.response ?? 0.34;
+      doneCb = opts.onComplete || null;
+      if (prefersReducedMotion()) {
+        this.setImmediate(newTarget);
+        if (doneCb) { const cb = doneCb; doneCb = null; cb(); }
+        return;
+      }
+      if (!rafId) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    },
+    stop() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      doneCb = null;
+    }
+  };
+}
+
+function safeGet(key, fallback) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch (e) { return fallback; }
+}
+function safeSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+const state = {
+  theme: safeGet("drsong_theme", "blue"),
+  mode: "basic",
+  basicTab: 0,
+  t1Inc: false,
+  t2Inc: false,
+  t3Inc: false,
+  copyStore: {},
+  medCalc: "cg",
+  calcVal: "0",
+  calcPrev: null,
+  calcOp: null,
+  calcFresh: true,
+  icuPresets: safeGet("drsong_icu_presets", {}),
+  icuCat: "전체",
+  icuSearch: "",
+  icuDrugId: DEFAULT_ICU_DRUGS[0].id,
+  icuWeight: 60,
+  icuInputMode: "dose",
+  icuInputVal: DEFAULT_ICU_DRUGS[0].start_dose,
+  icuFormOpen: false,
+  ivCat: "전체",
+  ivSearch: "",
+  ivDrugId: DEFAULT_DILUTION_DRUGS[0].id,
+  ivScenarioIdx: 0,
+  ivWeight: 60,
+  ivCrcl: 80,
+  ivRestrict: false,
+  eggRevealed: false
+};
+if (!THEMES[state.theme]) state.theme = "blue";
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toastEl");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+
+function copyText(text) {
+  if (!text) { showToast("복사할 결과가 없습니다"); return; }
+  hapticTick(10);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast("클립보드에 복사되었습니다"))
+      .catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); showToast("클립보드에 복사되었습니다"); }
+  catch (e) { showToast("복사에 실패했습니다"); }
+  document.body.removeChild(ta);
+}
+
+function setTextWithBlurSwap(el, text) {
+  if (prefersReducedMotion()) { el.textContent = text; return; }
+  el.classList.add("blur-swap");
+  setTimeout(() => { el.textContent = text; el.classList.remove("blur-swap"); }, 65);
+}
+
+function hexToRgba(hex, alpha) {
+  const h = (hex || "#FFFFFF").replace("#", "");
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+// ============================================================================
+// Theme Engine (Verified across all 4 themes & reduced-transparency)
+// ============================================================================
+function applyTheme(themeKey) {
+  if (!THEMES[themeKey]) return;
+  state.theme = themeKey;
+  safeSet("drsong_theme", themeKey);
+
+  const info = THEMES[themeKey];
+  const c = info.colors;
+  const r = document.documentElement.style;
+  r.setProperty("--bg", c.bg);
+  r.setProperty("--card", c.card);
+  r.setProperty("--chrome-glass", hexToRgba(c.card, c.grid_bg ? 0.92 : 0.82));
+  r.setProperty("--primary", c.primary);
+  r.setProperty("--primary-hover", c.primary_hover);
+  r.setProperty("--primary-soft", c.primary_soft);
+  r.setProperty("--secondary", c.secondary);
+  r.setProperty("--secondary-hover", c.secondary_hover);
+  r.setProperty("--text", c.text);
+  r.setProperty("--text-muted", c.text_muted);
+  r.setProperty("--success", c.success);
+  r.setProperty("--danger", c.danger);
+  r.setProperty("--warning", c.warning);
+  r.setProperty("--purple", c.purple);
+  r.setProperty("--saturday", c.saturday);
+
+  const drawerSolid = c.drawer_bg || c.card || "#FFFFFF";
+  r.setProperty("--drawer-bg", hexToRgba(drawerSolid, 0.94));
+  r.setProperty("--drawer-bg-solid", drawerSolid);
+  r.setProperty("--drawer-hover", c.secondary_hover || "rgba(15,23,42,0.05)");
+  r.setProperty("--drawer-active", c.primary);
+  r.setProperty("--drawer-text", c.text);
+  r.setProperty("--drawer-muted", c.text_muted);
+
+  r.setProperty("--tab-bar-bg", c.tab_inactive_bg || c.tab_bar || c.secondary);
+  r.setProperty("--tab-inactive-fg", c.tab_inactive_fg || c.text_muted);
+  r.setProperty("--tab-active-bg", c.tab_active_bg || c.primary);
+  r.setProperty("--tab-active-fg", c.tab_active_fg || "#FFFFFF");
+  r.setProperty("--toggle-on", c.toggle_on || c.primary);
+
+  const shell = document.getElementById("appShell");
+  if (c.grid_bg) shell.classList.add("cyworld-grid");
+  else shell.classList.remove("cyworld-grid");
+
+  document.getElementById("themeNameBadge").textContent = info.name;
+  const metaTheme = document.getElementById("meta-theme-color");
+  if (metaTheme) metaTheme.setAttribute("content", c.primary);
+
+  renderThemeGrid();
+}
+
+function renderThemeGrid() {
+  const grid = document.getElementById("themeGrid");
+  grid.innerHTML = "";
+  Object.entries(THEMES).forEach(([k, t]) => {
+    const active = k === state.theme;
+    const btn = document.createElement("button");
+    btn.className = "theme-tile" + (active ? " active" : "");
+    btn.innerHTML = `
+      <div class="swatch-pair">
+        <span class="swatch-chip" style="width:22px;background:${t.swatch};"></span>
+        <span class="swatch-chip" style="width:14px;background:${t.swatch2};"></span>
+      </div>
+      <div style="font-size:13px;font-weight:700;color:${active ? 'var(--primary)' : 'var(--text)'};">
+        ${t.name}
+      </div>
+    `;
+    btn.addEventListener("click", () => { hapticTick(6); applyTheme(k); });
+    grid.appendChild(btn);
+  });
+}
+
+// ============================================================================
+// Spring-Driven Left Drawer (Smooth 1:1 Drag with 8px Click Hysteresis)
+// ============================================================================
+const DRAWER_W = 268;
+let drawerOpen = false;
+let drawerSpring = null;
+
+function setupFluidDrawer() {
+  const panel = document.getElementById("drawerPanel");
+  const backdrop = document.getElementById("drawerBackdrop");
+  const edgeZone = document.getElementById("edgeSwipeZone");
+
+  drawerSpring = createSpring(-DRAWER_W, (x) => {
+    panel.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+    const progress = Math.max(0, Math.min(1, (x + DRAWER_W) / DRAWER_W));
+    backdrop.style.opacity = String(progress);
+    backdrop.style.pointerEvents = progress > 0.04 ? "auto" : "none";
+  });
+
+  let tracking = false;
+  let dragging = false;
+  let activeId = null;
+  let startX = 0;
+  let startY = 0;
+  let startDrawerX = -DRAWER_W;
+  let history = [];
+
+  function onDown(e, fromEdge) {
+    if (tracking) return;
+    tracking = true;
+    dragging = fromEdge;
+    activeId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    startDrawerX = drawerSpring.value;
+    history = [{ x: e.clientX, t: performance.now() }];
+    if (fromEdge) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drawerSpring.stop();
+    }
+  }
+
+  function onMove(e) {
+    if (!tracking || e.pointerId !== activeId) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!dragging) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        dragging = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drawerSpring.stop();
+      } else return;
+    }
+    let rawX = startDrawerX + dx;
+    if (rawX > 0) rawX = rubberband(rawX, DRAWER_W, 0.4);
+    else if (rawX < -DRAWER_W) rawX = -DRAWER_W;
+    drawerSpring.setImmediate(rawX);
+    const now = performance.now();
+    history.push({ x: e.clientX, t: now });
+    while (history.length > 5 && now - history[0].t > 100) history.shift();
+  }
+
+  function onUp(e) {
+    if (!tracking || e.pointerId !== activeId) return;
+    const wasDragging = dragging;
+    tracking = false;
+    dragging = false;
+    activeId = null;
+    if (!wasDragging) return;
+    const now = performance.now();
+    const first = history[0] || { x: e.clientX, t: now - 16 };
+    const dt = Math.max(12, now - first.t);
+    const velPxSec = ((e.clientX - first.x) / dt) * 1000;
+    const projected = drawerSpring.value + projectMomentum(velPxSec, 0.992);
+    const shouldOpen = velPxSec > 240 || (velPxSec > -240 && projected > -DRAWER_W * 0.45);
+    drawerOpen = shouldOpen;
+    hapticTick(6);
+    drawerSpring.animateTo(shouldOpen ? 0 : -DRAWER_W, {
+      velocity: velPxSec,
+      dampingRatio: 1.0,
+      response: shouldOpen ? 0.32 : 0.25
+    });
+  }
+
+  [panel, edgeZone].forEach((el, idx) => {
+    el.addEventListener("pointerdown", (e) => onDown(e, idx === 1));
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+  });
+  backdrop.addEventListener("click", closeDrawer);
+}
+
+function openDrawer() {
+  drawerOpen = true;
+  drawerSpring.animateTo(0, { dampingRatio: 1.0, response: 0.30 });
+}
+function closeDrawer() {
+  drawerOpen = false;
+  drawerSpring.animateTo(-DRAWER_W, { dampingRatio: 1.0, response: 0.24 });
+}
+
+// ============================================================================
+// Spring-Driven Bottom Sheet (About & 4 Themes)
+// ============================================================================
+let sheetOpen = false;
+let sheetSpring = null;
+
+function setupFluidSheet() {
+  const sheet = document.getElementById("aboutSheet");
+  const backdrop = document.getElementById("sheetBackdrop");
+  const appInner = document.getElementById("appInner");
+
+  const measureH = () => (sheet.offsetHeight > 100 ? sheet.offsetHeight + 28 : 440);
+
+  sheetSpring = createSpring(440, (y) => {
+    const h = measureH();
+    sheet.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+    const prog = Math.max(0, Math.min(1, 1 - y / h));
+    backdrop.style.opacity = String(prog);
+    backdrop.style.pointerEvents = prog > 0.04 ? "auto" : "none";
+    sheet.style.pointerEvents = prog > 0.04 ? "auto" : "none";
+    if (!prefersReducedMotion()) {
+      const sc = 1 - 0.032 * prog;
+      appInner.style.transform = prog > 0.01 ? `scale(${sc.toFixed(4)})` : "";
+      appInner.style.borderRadius = prog > 0.01 ? `${(14 * prog).toFixed(1)}px` : "";
+    }
+  });
+
+  let dragging = false;
+  let activeId = null;
+  let startY = 0;
+  let startSheetY = 0;
+  let history = [];
+
+  sheet.addEventListener("pointerdown", (e) => {
+    if (dragging || e.target.closest("button, .egg-box")) return;
+    dragging = true;
+    activeId = e.pointerId;
+    sheet.setPointerCapture(e.pointerId);
+    sheetSpring.stop();
+    startY = e.clientY;
+    startSheetY = sheetSpring.value;
+    history = [{ y: e.clientY, t: performance.now() }];
+  });
+
+  sheet.addEventListener("pointermove", (e) => {
+    if (!dragging || e.pointerId !== activeId) return;
+    let rawY = startSheetY + (e.clientY - startY);
+    if (rawY < 0) rawY = -rubberband(-rawY, 260, 0.42);
+    sheetSpring.setImmediate(rawY);
+    const now = performance.now();
+    history.push({ y: e.clientY, t: now });
+    while (history.length > 5 && now - history[0].t > 100) history.shift();
+  });
+
+  function onEnd(e) {
+    if (!dragging || e.pointerId !== activeId) return;
+    dragging = false;
+    activeId = null;
+    const h = measureH();
+    const now = performance.now();
+    const first = history[0] || { y: e.clientY, t: now - 16 };
+    const dt = Math.max(12, now - first.t);
+    const velPxSec = ((e.clientY - first.y) / dt) * 1000;
+    const projected = sheetSpring.value + projectMomentum(velPxSec, 0.992);
+    const shouldClose = velPxSec > 260 || projected > h * 0.35;
+    sheetOpen = !shouldClose;
+    hapticTick(6);
+    sheetSpring.animateTo(shouldClose ? h : 0, {
+      velocity: velPxSec,
+      dampingRatio: shouldClose ? 1.0 : 0.88,
+      response: shouldClose ? 0.24 : 0.34
+    });
+  }
+
+  sheet.addEventListener("pointerup", onEnd);
+  sheet.addEventListener("pointercancel", onEnd);
+  backdrop.addEventListener("click", closeAboutSheet);
+}
+
+function openAboutSheet() {
+  closeDrawer();
+  renderThemeGrid();
+  const sheet = document.getElementById("aboutSheet");
+  const h = sheet.offsetHeight > 100 ? sheet.offsetHeight + 28 : 440;
+  if (!sheetOpen && sheetSpring.value >= h - 10) sheetSpring.setImmediate(h);
+  sheetOpen = true;
+  sheetSpring.animateTo(0, { dampingRatio: 0.92, response: 0.34 });
+}
+
+function closeAboutSheet() {
+  const sheet = document.getElementById("aboutSheet");
+  const h = sheet.offsetHeight > 100 ? sheet.offsetHeight + 28 : 440;
+  sheetOpen = false;
+  sheetSpring.animateTo(h, { dampingRatio: 1.0, response: 0.23 });
+}
+
+// ============================================================================
+// Spring-Driven 5-Tab Continuous Track + Synced clip-path Indicator
+// ============================================================================
+let tabSpring = null;
+
+function setupSpringTabs() {
+  const track = document.getElementById("basicTabTrack");
+  const overlay = document.getElementById("basicSubtabsOverlay");
+
+  tabSpring = createSpring(0, (pos) => {
+    // pos in [0, 4]
+    track.style.transform = `translate3d(${(-pos * 20).toFixed(3)}%, 0, 0)`;
+    const leftPct = pos * 20;
+    const rightPct = (4 - pos) * 20;
+    overlay.style.clipPath = `inset(3px calc(${rightPct.toFixed(2)}% + 3px) 3px calc(${leftPct.toFixed(2)}% + 3px) round 9px)`;
+  });
+}
+
+function selectBasicTab(idx) {
+  if (idx === state.basicTab) return;
+  state.basicTab = idx;
+  hapticTick(5);
+  tabSpring.animateTo(idx, { dampingRatio: 1.0, response: 0.32 });
+}
+
+// ============================================================================
+// Twitter iOS-Style Launch Animation
+// ============================================================================
+function playLaunchAnimation() {
+  const splash = document.getElementById("launchSplash");
+  const emblem = document.getElementById("launchEmblem");
+  const title = document.getElementById("launchTitle");
+
+  if (prefersReducedMotion()) {
+    splash.style.opacity = "1";
+    setTimeout(() => {
+      splash.style.transition = "opacity 220ms ease";
+      splash.style.opacity = "0";
+      setTimeout(() => { splash.style.display = "none"; }, 230);
+    }, 180);
+    return;
+  }
+
+  splash.style.display = "flex";
+  splash.style.opacity = "1";
+  emblem.style.transform = "scale(1)";
+  title.style.opacity = "1";
+
+  const start = performance.now();
+  const dHold = 260, d2 = 260, d3 = 420;
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function step(now) {
+    const dt = now - start;
+    if (dt < dHold) {
+      splash.style.opacity = "1";
+      emblem.style.transform = "scale(1)";
+    } else if (dt < dHold + d2) {
+      const p = easeInOutCubic((dt - dHold) / d2);
+      emblem.style.transform = `scale(${(1.0 - 0.26 * p).toFixed(4)})`;
+    } else if (dt < dHold + d2 + d3) {
+      const p = (dt - dHold - d2) / d3;
+      const sc = 0.74 + 11.26 * (p * p * p);
+      emblem.style.transform = `scale(${sc.toFixed(3)})`;
+      title.style.opacity = p > 0.12 ? "0" : "1";
+      if (p > 0.68) splash.style.opacity = String(Math.max(0, 1 - (p - 0.68) / 0.32));
+    } else {
+      splash.style.display = "none";
+      return;
+    }
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ============================================================================
+// Mode Switching
+// ============================================================================
+const HEADER_TITLES = { basic: "DrSongCalc", icu: "중환자실 (ICU)", iv: "주사제 희석" };
+
+function switchMode(mode) {
+  if (state.mode === mode) { closeDrawer(); return; }
+  state.mode = mode;
+  hapticTick(6);
+  document.getElementById("headerTitle").textContent = HEADER_TITLES[mode];
+  document.querySelectorAll(".mode-pane").forEach(p => p.classList.remove("active"));
+  document.getElementById(`pane-${mode}`).classList.add("active");
+  document.querySelectorAll(".bnav-btn, .drawer-item[data-mode]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  });
+  closeDrawer();
+}
+
+// ============================================================================
+// Standard Calculator (Auto-scaling font for long numbers)
+// ============================================================================
+function updateCalcUI() {
+  const expr = document.getElementById("calcExpr");
+  const disp = document.getElementById("calcDisplay");
+  const opSym = { "/": "÷", "*": "×", "-": "−", "+": "+" };
+  expr.textContent = state.calcPrev !== null && state.calcOp ? `${state.calcPrev} ${opSym[state.calcOp]}` : "";
+  disp.textContent = state.calcVal;
+  const len = state.calcVal.length;
+  disp.style.fontSize = len > 13 ? "22px" : len > 9 ? "28px" : "36px";
+}
+
+function formatNum(n) {
+  if (!isFinite(n)) return "오류";
+  return String(Math.round(n * 1e10) / 1e10);
+}
+function runOp(a, op, b) {
+  if (op === "+") return a + b;
+  if (op === "-") return a - b;
+  if (op === "*") return a * b;
+  if (op === "/") return b === 0 ? Infinity : a / b;
+  return b;
+}
+function handleCalcKey(k) {
+  if (k === "C") { state.calcVal = "0"; state.calcPrev = null; state.calcOp = null; state.calcFresh = true; }
+  else if (k === "CE") { state.calcVal = "0"; state.calcFresh = true; }
+  else if (k === "BS") {
+    if (!state.calcFresh && state.calcVal.length > 1) state.calcVal = state.calcVal.slice(0, -1);
+    else { state.calcVal = "0"; state.calcFresh = true; }
+  } else if (k === "NEG") {
+    if (state.calcVal !== "0" && state.calcVal !== "오류") {
+      state.calcVal = state.calcVal.startsWith("-") ? state.calcVal.slice(1) : "-" + state.calcVal;
+    }
+  } else if ("0123456789".includes(k)) {
+    if (state.calcFresh || state.calcVal === "0" || state.calcVal === "오류") { state.calcVal = k; state.calcFresh = false; }
+    else if (state.calcVal.length < 15) state.calcVal += k;
+  } else if (k === ".") {
+    if (state.calcFresh || state.calcVal === "오류") { state.calcVal = "0."; state.calcFresh = false; }
+    else if (!state.calcVal.includes(".")) state.calcVal += ".";
+  } else if (["+", "-", "*", "/"].includes(k)) {
+    const cur = parseFloat(state.calcVal);
+    if (!isNaN(cur)) {
+      if (state.calcPrev !== null && state.calcOp && !state.calcFresh) state.calcVal = formatNum(runOp(state.calcPrev, state.calcOp, cur));
+      state.calcPrev = parseFloat(state.calcVal);
+      state.calcOp = k;
+      state.calcFresh = true;
+    }
+  } else if (k === "=") {
+    if (state.calcPrev !== null && state.calcOp) {
+      state.calcVal = formatNum(runOp(state.calcPrev, state.calcOp, parseFloat(state.calcVal)));
+      state.calcPrev = null; state.calcOp = null; state.calcFresh = true;
+    }
+  }
+  updateCalcUI();
+}
+
+// ============================================================================
+// Date Calculators (Overwrite Mode + ToggleSwitch)
+// ============================================================================
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function parseDateStr(str) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((str || "").trim());
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  const dt = new Date(y, mo - 1, d);
+  return (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) ? dt : null;
+}
+function fmtDateWithDay(dt) {
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")} (${WEEKDAYS_KO[dt.getDay()]})`;
+}
+function attachDateOverwrite(input) {
+  input.value = todayStr();
+  input.addEventListener("keydown", (e) => {
+    if (e.key >= "0" && e.key <= "9" && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      let val = /^\d{4}-\d{2}-\d{2}$/.test(input.value) ? input.value : todayStr();
+      let pos = input.selectionStart || 0;
+      if (pos === 4 || pos === 7) pos++;
+      if (pos >= 10) pos = 9;
+      input.value = val.slice(0, pos) + e.key + val.slice(pos + 1);
+      let nextPos = pos + 1;
+      if (nextPos === 4 || nextPos === 7) nextPos++;
+      input.setSelectionRange(nextPos, nextPos);
+    }
+  });
+}
+function bindToggle(rowId, trackId, labelId, stateKey) {
+  const row = document.getElementById(rowId);
+  const track = document.getElementById(trackId);
+  const lbl = document.getElementById(labelId);
+  const sync = () => {
+    const on = state[stateKey];
+    track.classList.toggle("on", on);
+    lbl.textContent = on ? "시작일부터 1일 (포함)" : "시작일은 0일 (미포함)";
+  };
+  row.addEventListener("click", () => { state[stateKey] = !state[stateKey]; hapticTick(8); sync(); });
+  sync();
+}
+function calcTab1() {
+  const d1 = parseDateStr(document.getElementById("t1Start").value);
+  const d2 = parseDateStr(document.getElementById("t1End").value);
+  if (!d1 || !d2) { showToast("날짜 형식을 확인해 주세요"); return; }
+  const diff = Math.round((d2 - d1) / 86400000);
+  const days = state.t1Inc ? (diff >= 0 ? diff + 1 : diff - 1) : diff;
+  const main = days >= 0 ? `${days}일` : `${Math.abs(days)}일 전`;
+  const sub = `${fmtDateWithDay(d1)} ~ ${fmtDateWithDay(d2)}\n${state.t1Inc ? "시작일 1일째 산입" : "시작일 0일 기준"}`;
+  setTextWithBlurSwap(document.getElementById("t1ResMain"), main);
+  document.getElementById("t1ResSub").textContent = sub;
+  state.copyStore.t1 = `${main} (${fmtDateWithDay(d1)} ~ ${fmtDateWithDay(d2)})`;
+}
+function calcTab2() {
+  const d1 = parseDateStr(document.getElementById("t2Base").value);
+  const n = parseInt(document.getElementById("t2Days").value, 10);
+  if (!d1 || isNaN(n) || n < 0) { showToast("기준일과 일수를 확인해 주세요"); return; }
+  const res = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate() + (state.t2Inc ? Math.max(0, n - 1) : n));
+  const main = fmtDateWithDay(res);
+  setTextWithBlurSwap(document.getElementById("t2ResMain"), main);
+  document.getElementById("t2ResSub").textContent = `${fmtDateWithDay(d1)} 기준 ${n}일 후`;
+  state.copyStore.t2 = main;
+}
+function calcTab3() {
+  const d1 = parseDateStr(document.getElementById("t3Base").value);
+  const n = parseInt(document.getElementById("t3Days").value, 10);
+  if (!d1 || isNaN(n) || n < 0) { showToast("기준일과 일수를 확인해 주세요"); return; }
+  const res = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate() - (state.t3Inc ? Math.max(0, n - 1) : n));
+  const main = fmtDateWithDay(res);
+  setTextWithBlurSwap(document.getElementById("t3ResMain"), main);
+  document.getElementById("t3ResSub").textContent = `${fmtDateWithDay(d1)} 기준 ${n}일 전`;
+  state.copyStore.t3 = main;
+}
+
+// ============================================================================
+// Tab 4: Medical Calculators (Spacious Vertical Layout)
+// ============================================================================
+function calculateCkdEpi2021(age, cr, isFemale) {
+  const kappa = isFemale ? 0.7 : 0.9;
+  const alpha = isFemale ? -0.241 : -0.302;
+  const sexFactor = isFemale ? 1.012 : 1.0;
+  const ratio = cr / kappa;
+  return 142.0 * Math.pow(Math.min(ratio, 1.0), alpha) * Math.pow(Math.max(ratio, 1.0), -1.200) * Math.pow(0.9938, age) * sexFactor;
+}
+function getKdigoStage(egfr) {
+  if (egfr >= 90) return ["G1 (정상 또는 높음)", "#15803D"];
+  if (egfr >= 60) return ["G2 (경도 감소)", "var(--saturday)"];
+  if (egfr >= 45) return ["G3a (경도~중등도 감소)", "#B45309"];
+  if (egfr >= 30) return ["G3b (중등도~중증 감소)", "#C2410C"];
+  if (egfr >= 15) return ["G4 (중증 감소)", "#DC2626"];
+  return ["G5 (신부전)", "#991B1B"];
+}
+function attachUnitToggle(btn, inputEl, units, factorMap) {
+  let idx = 0;
+  btn.dataset.unit = units[0];
+  btn.addEventListener("click", () => {
+    const oldU = units[idx];
+    idx = (idx + 1) % units.length;
+    const newU = units[idx];
+    btn.textContent = newU;
+    btn.dataset.unit = newU;
+    hapticTick(5);
+    const v = parseFloat(inputEl.value);
+    if (!isNaN(v)) inputEl.value = String(Math.round(((v * factorMap[oldU]) / factorMap[newU]) * 100) / 100);
+  });
+}
+function setMedResult(main, sub, copyVal, color = "var(--primary)") {
+  const m = document.getElementById("medResMain");
+  m.style.color = color;
+  setTextWithBlurSwap(m, main);
+  document.getElementById("medResSub").textContent = sub;
+  state.copyStore.med = copyVal;
+}
+
+function renderMedCalc() {
+  const mount = document.getElementById("medCalcMount");
+  const k = state.medCalc;
+  const resHtml = `
+    <div class="result-box">
+      <div class="result-top"><span class="result-label">계산 결과</span><button class="copy-btn" data-copy-key="med">복사</button></div>
+      <div class="result-main" id="medResMain">결과가 여기에 표시됩니다</div>
+      <div class="result-sub" id="medResSub"></div>
+    </div>`;
+
+  if (k === "cg") {
+    mount.innerHTML = `
+      <div class="card">
+        <div class="card-title">Cockcroft-Gault (CrCl)</div>
+        <div class="card-sub">혈청 크레아티닌으로 크레아티닌 청소율을 추정합니다.</div>
+        <div class="field-stack"><span class="field-label">성별</span>
+          <div class="seg-group" id="cgSexSeg"><button class="seg-btn active" data-val="1">남성</button><button class="seg-btn" data-val="0">여성</button></div>
+        </div>
+        <div class="field-stack"><label class="field-label" for="cgAge">나이</label><div class="input-row"><input type="number" id="cgAge" inputmode="numeric" placeholder="예: 65"><span class="unit-static">세</span></div></div>
+        <div class="field-stack"><label class="field-label" for="cgWt">체중</label><div class="input-row"><input type="number" id="cgWt" inputmode="decimal" placeholder="예: 65"><button class="unit-badge" id="cgWtU">kg</button></div></div>
+        <div class="field-stack"><label class="field-label" for="cgCr">혈청 크레아티닌</label><div class="input-row"><input type="number" id="cgCr" inputmode="decimal" step="0.01" placeholder="예: 1.1"><button class="unit-badge" id="cgCrU">mg/dL</button></div></div>
+        <div class="btn-row"><button class="btn btn-primary" id="btnMedCalc">계산하기</button><button class="btn btn-secondary" id="btnMedReset">초기화</button></div>
+      </div>${resHtml}`;
+    let sex = 1;
+    mount.querySelectorAll("#cgSexSeg .seg-btn").forEach(b => b.addEventListener("click", () => {
+      sex = Number(b.dataset.val);
+      mount.querySelectorAll("#cgSexSeg .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+    }));
+    attachUnitToggle(document.getElementById("cgWtU"), document.getElementById("cgWt"), ["kg", "lbs"], UNIT_FACTORS.weight);
+    attachUnitToggle(document.getElementById("cgCrU"), document.getElementById("cgCr"), ["mg/dL", "umol/L"], UNIT_FACTORS.cr);
+    document.getElementById("btnMedCalc").addEventListener("click", () => {
+      const age = parseFloat(document.getElementById("cgAge").value);
+      const wt = parseFloat(document.getElementById("cgWt").value) * UNIT_FACTORS.weight[document.getElementById("cgWtU").dataset.unit];
+      const cr = parseFloat(document.getElementById("cgCr").value) * UNIT_FACTORS.cr[document.getElementById("cgCrU").dataset.unit];
+      if (!age || age >= 140 || !wt || wt <= 0 || !cr || cr <= 0) { showToast("올바른 숫자를 입력해 주세요"); return; }
+      const res = ((140 - age) * wt) / (72 * cr) * (sex === 0 ? 0.85 : 1.0);
+      setMedResult(`CrCl ${res.toFixed(1)} mL/min`, sex === 0 ? "여성 계수(×0.85) 적용" : "남성 기준", `CrCl: ${res.toFixed(1)} mL/min`);
+    });
+    document.getElementById("btnMedReset").addEventListener("click", renderMedCalc);
+  } else if (k === "epi") {
+    mount.innerHTML = `
+      <div class="card">
+        <div class="card-title">2021 CKD-EPI (eGFR)</div>
+        <div class="card-sub">인종 보정 없는 2021 표준 공식으로 eGFR과 KDIGO 병기를 추정합니다.</div>
+        <div class="field-stack"><span class="field-label">성별</span>
+          <div class="seg-group" id="epiSexSeg"><button class="seg-btn active" data-val="1">남성</button><button class="seg-btn" data-val="0">여성</button></div>
+        </div>
+        <div class="field-stack"><label class="field-label" for="epiAge">나이</label><div class="input-row"><input type="number" id="epiAge" inputmode="numeric" placeholder="예: 55"><span class="unit-static">세 (≥18)</span></div></div>
+        <div class="field-stack"><label class="field-label" for="epiCr">혈청 크레아티닌</label><div class="input-row"><input type="number" id="epiCr" inputmode="decimal" step="0.01" placeholder="예: 1.2"><button class="unit-badge" id="epiCrU">mg/dL</button></div></div>
+        <div class="btn-row"><button class="btn btn-primary" id="btnMedCalc">계산하기</button><button class="btn btn-secondary" id="btnMedReset">초기화</button></div>
+      </div>${resHtml}`;
+    let isFemale = false;
+    mount.querySelectorAll("#epiSexSeg .seg-btn").forEach(b => b.addEventListener("click", () => {
+      isFemale = Number(b.dataset.val) === 0;
+      mount.querySelectorAll("#epiSexSeg .seg-btn").forEach(x => x.classList.toggle("active", x === b));
+    }));
+    attachUnitToggle(document.getElementById("epiCrU"), document.getElementById("epiCr"), ["mg/dL", "umol/L"], UNIT_FACTORS.cr);
+    document.getElementById("btnMedCalc").addEventListener("click", () => {
+      const age = parseFloat(document.getElementById("epiAge").value);
+      const cr = parseFloat(document.getElementById("epiCr").value) * UNIT_FACTORS.cr[document.getElementById("epiCrU").dataset.unit];
+      if (!age || age <= 0 || age > 130 || !cr || cr <= 0) { showToast("올바른 숫자를 입력해 주세요"); return; }
+      const egfr = calculateCkdEpi2021(age, cr, isFemale);
+      const [stage, color] = getKdigoStage(egfr);
+      let sub = `KDIGO ${stage}`;
+      if (age < 18) sub += "\n18세 미만은 소아용 공식 권장";
+      setMedResult(`eGFR ${egfr.toFixed(1)} mL/min/1.73m²`, sub, `eGFR: ${egfr.toFixed(1)} mL/min/1.73m² (KDIGO ${stage})`, color);
+    });
+    document.getElementById("btnMedReset").addEventListener("click", renderMedCalc);
+  } else if (k === "na") {
+    mount.innerHTML = `
+      <div class="card">
+        <div class="card-title">Na 교정 속도 (Adrogué-Madias)</div>
+        <div class="card-sub">수액 종류별 권장 주입 속도와 1L당 Na 변화량을 계산합니다.</div>
+        <div class="field-stack"><label class="field-label" for="naGroup">환자군</label>
+          <select id="naGroup"><option value="0.6">성인 남성 (0.6)</option><option value="0.5">성인 여성 (0.5)</option><option value="0.5">고령 남성 (0.5)</option><option value="0.45">고령 여성 (0.45)</option><option value="0.6">소아 (0.6)</option></select>
+        </div>
+        <div class="mini-grid-2" style="margin-bottom:14px;">
+          <div><label class="field-label" for="naWt">체중</label><div class="input-row"><input type="number" id="naWt" inputmode="decimal" placeholder="60"><button class="unit-badge" id="naWtU" style="padding:0 10px;">kg</button></div></div>
+          <div><label class="field-label" for="naSerum">혈청 Na</label><input type="number" id="naSerum" inputmode="decimal" placeholder="118"></div>
+        </div>
+        <div class="field-stack"><label class="field-label" for="naFluid">주입 수액</label>
+          <select id="naFluid"><option value="513">3% NaCl (513 mEq/L)</option><option value="154">0.9% NS (154 mEq/L)</option><option value="130">Hartmann / LR (130 mEq/L)</option><option value="77">0.45% NS (77 mEq/L)</option><option value="38.5">0.225% NS (38.5 mEq/L)</option><option value="0">5% DW (0 mEq/L)</option></select>
+        </div>
+        <div class="field-stack"><label class="field-label" for="naTarget">목표 속도</label><div class="input-row"><input type="number" id="naTarget" inputmode="decimal" step="0.1" value="0.5"><span class="unit-static">mEq/L/hr</span></div></div>
+        <div class="btn-row"><button class="btn btn-primary" id="btnMedCalc">계산하기</button><button class="btn btn-secondary" id="btnMedReset">초기화</button></div>
+      </div>${resHtml}`;
+    attachUnitToggle(document.getElementById("naWtU"), document.getElementById("naWt"), ["kg", "lbs"], UNIT_FACTORS.weight);
+    document.getElementById("btnMedCalc").addEventListener("click", () => {
+      const wt = parseFloat(document.getElementById("naWt").value) * UNIT_FACTORS.weight[document.getElementById("naWtU").dataset.unit];
+      const sNa = parseFloat(document.getElementById("naSerum").value);
+      const target = parseFloat(document.getElementById("naTarget").value);
+      const tbwF = parseFloat(document.getElementById("naGroup").value);
+      const flEl = document.getElementById("naFluid");
+      const infNa = parseFloat(flEl.value);
+      const infName = flEl.options[flEl.selectedIndex].text;
+      if (!wt || wt <= 0 || !sNa || sNa < 80 || sNa > 200 || !target || target <= 0 || target > 5) { showToast("입력값 범위를 확인해 주세요"); return; }
+      const tbw = wt * tbwF;
+      const dPerL = (infNa - sNa) / (tbw + 1.0);
+      if (Math.abs(dPerL) < 1e-6) { showToast("수액 Na 농도가 혈청 Na와 같습니다"); return; }
+      const rate = (target / Math.abs(dPerL)) * 1000.0;
+      const ch24 = target * 24.0;
+      const sign = dPerL > 0 ? "+" : "";
+      let warn = "", color = "var(--primary)";
+      if (sNa < 135 && dPerL < 0) { warn = "\n저나트륨혈증인데 Na를 더 낮추는 수액입니다"; color = "var(--danger)"; }
+      else if (sNa > 145 && dPerL > 0) { warn = "\n고나트륨혈증인데 Na를 더 높이는 수액입니다"; color = "var(--danger)"; }
+      else if (ch24 > 8.0) { warn = `\n24시간 변화 ${ch24.toFixed(1)} mEq/L (만성 ≤8 권장 · ODS 주의)`; color = "var(--warning)"; }
+      setMedResult(`${rate.toFixed(1)} mL/hr`, `1L당 ΔNa ${sign}${dPerL.toFixed(2)} mEq/L · TBW ${tbw.toFixed(1)}L${warn}`, `${infName} ${rate.toFixed(1)} mL/hr`, color);
+    });
+    document.getElementById("btnMedReset").addEventListener("click", renderMedCalc);
+  } else if (k === "steroid") {
+    const list = ["Prednisone", "Methylprednisolone", "Hydrocortisone", "Dexamethasone", "Triamcinolone"];
+    const eq = { Prednisone: 5.0, Methylprednisolone: 4.0, Hydrocortisone: 20.0, Dexamethasone: 0.75, Triamcinolone: 4.0 };
+    const opts = list.map(x => `<option value="${x}">${x}</option>`).join("");
+    mount.innerHTML = `
+      <div class="card">
+        <div class="card-title">스테로이드 등가 용량 변환</div>
+        <div class="card-sub">항염증 등가 용량을 기준으로 환산합니다.</div>
+        <div class="field-stack"><label class="field-label" for="stFrom">기준 약물</label><select id="stFrom">${opts}</select></div>
+        <div class="field-stack"><label class="field-label" for="stDose">용량 (mg)</label><input type="number" id="stDose" inputmode="decimal" placeholder="예: 30"></div>
+        <div class="field-stack"><label class="field-label" for="stTo">변환 약물</label><select id="stTo">${opts}</select></div>
+        <div class="btn-row"><button class="btn btn-primary" id="btnMedCalc">계산하기</button><button class="btn btn-secondary" id="btnMedReset">초기화</button></div>
+      </div>${resHtml}`;
+    document.getElementById("stTo").selectedIndex = 1;
+    document.getElementById("btnMedCalc").addEventListener("click", () => {
+      const d = parseFloat(document.getElementById("stDose").value);
+      if (!d || d <= 0) { showToast("용량을 입력해 주세요"); return; }
+      const f = document.getElementById("stFrom").value, t = document.getElementById("stTo").value;
+      const res = Math.round(((d / eq[f]) * eq[t]) * 100) / 100;
+      setMedResult(`${res} mg`, `${t} (${f} ${d} mg 기준)`, `${res} mg (${t})`, "var(--purple)");
+    });
+    document.getElementById("btnMedReset").addEventListener("click", renderMedCalc);
+  } else if (k === "bmi") {
+    mount.innerHTML = `
+      <div class="card">
+        <div class="card-title">BMI 및 체표면적 (BSA)</div>
+        <div class="card-sub">체질량지수(BMI)와 Mosteller 체표면적을 계산합니다.</div>
+        <div class="field-stack"><label class="field-label" for="bmiH">키</label><div class="input-row"><input type="number" id="bmiH" inputmode="decimal" placeholder="예: 170"><button class="unit-badge" id="bmiHU">cm</button></div></div>
+        <div class="field-stack"><label class="field-label" for="bmiW">체중</label><div class="input-row"><input type="number" id="bmiW" inputmode="decimal" placeholder="예: 65"><button class="unit-badge" id="bmiWU">kg</button></div></div>
+        <div class="btn-row"><button class="btn btn-primary" id="btnMedCalc">계산하기</button><button class="btn btn-secondary" id="btnMedReset">초기화</button></div>
+      </div>${resHtml}`;
+    attachUnitToggle(document.getElementById("bmiHU"), document.getElementById("bmiH"), ["cm", "m", "in"], UNIT_FACTORS.height);
+    attachUnitToggle(document.getElementById("bmiWU"), document.getElementById("bmiW"), ["kg", "lbs"], UNIT_FACTORS.weight);
+    document.getElementById("btnMedCalc").addEventListener("click", () => {
+      const h = parseFloat(document.getElementById("bmiH").value) * UNIT_FACTORS.height[document.getElementById("bmiHU").dataset.unit];
+      const w = parseFloat(document.getElementById("bmiW").value) * UNIT_FACTORS.weight[document.getElementById("bmiWU").dataset.unit];
+      if (!h || h <= 0 || !w || w <= 0) { showToast("키와 체중을 입력해 주세요"); return; }
+      const bmi = w / Math.pow(h / 100, 2);
+      const bsa = Math.sqrt((h * w) / 3600);
+      setMedResult(`BMI ${bmi.toFixed(1)} · BSA ${bsa.toFixed(2)} m²`, `키 ${h.toFixed(1)} cm · 체중 ${w.toFixed(1)} kg (Mosteller)`, `BMI: ${bmi.toFixed(1)}, BSA: ${bsa.toFixed(2)} m²`, "var(--success)");
+    });
+    document.getElementById("btnMedReset").addEventListener("click", renderMedCalc);
+  } else if (k === "fena") {
+    mount.innerHTML = `
+      <div class="card">
+        <div class="card-title">FENa (분획나트륨배설률)</div>
+        <div class="card-sub">급성 신손상(AKI)의 신전성/신성 감별에 사용합니다.</div>
+        <div class="mini-grid-2" style="margin-bottom:14px;">
+          <div><label class="field-label" for="fSna">혈청 Na</label><input type="number" id="fSna" inputmode="decimal" placeholder="mEq/L"></div>
+          <div><label class="field-label" for="fScr">혈청 Cr</label><div class="input-row"><input type="number" id="fScr" inputmode="decimal" step="0.01"><button class="unit-badge" id="fScrU" style="padding:0 9px;font-size:12px;">mg/dL</button></div></div>
+        </div>
+        <div class="mini-grid-2">
+          <div><label class="field-label" for="fUna">요 Na</label><input type="number" id="fUna" inputmode="decimal" placeholder="mEq/L"></div>
+          <div><label class="field-label" for="fUcr">요 Cr</label><div class="input-row"><input type="number" id="fUcr" inputmode="decimal" step="0.01"><button class="unit-badge" id="fUcrU" style="padding:0 9px;font-size:12px;">mg/dL</button></div></div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" id="btnMedCalc">계산하기</button><button class="btn btn-secondary" id="btnMedReset">초기화</button></div>
+      </div>${resHtml}`;
+    attachUnitToggle(document.getElementById("fScrU"), document.getElementById("fScr"), ["mg/dL", "umol/L"], UNIT_FACTORS.cr);
+    attachUnitToggle(document.getElementById("fUcrU"), document.getElementById("fUcr"), ["mg/dL", "umol/L"], UNIT_FACTORS.cr);
+    document.getElementById("btnMedCalc").addEventListener("click", () => {
+      const sna = parseFloat(document.getElementById("fSna").value);
+      const scr = parseFloat(document.getElementById("fScr").value) * UNIT_FACTORS.cr[document.getElementById("fScrU").dataset.unit];
+      const una = parseFloat(document.getElementById("fUna").value);
+      const ucr = parseFloat(document.getElementById("fUcr").value) * UNIT_FACTORS.cr[document.getElementById("fUcrU").dataset.unit];
+      if (!sna || !scr || isNaN(una) || !ucr) { showToast("모든 값을 입력해 주세요"); return; }
+      const val = 100 * (scr * una) / (sna * ucr);
+      const [interp, color] = val < 1 ? ["Prerenal (< 1%)", "var(--primary)"] : val > 2 ? ["Intrinsic (> 2%)", "var(--danger)"] : ["Indeterminate (1~2%)", "var(--warning)"];
+      setMedResult(`FENa ${val.toFixed(2)}%`, interp, `FENa: ${val.toFixed(2)}% (${interp})`, color);
+    });
+    document.getElementById("btnMedReset").addEventListener("click", renderMedCalc);
+  } else if (k === "ttkg") {
+    mount.innerHTML = `
+      <div class="card">
+        <div class="card-title">TTKG (경세관 칼륨 농도경사)</div>
+        <div class="card-sub">신장의 칼륨 보존 및 배출 반응을 평가합니다.</div>
+        <div class="mini-grid-2" style="margin-bottom:14px;">
+          <div><label class="field-label" for="tUk">요 K (mEq/L)</label><input type="number" id="tUk" inputmode="decimal"></div>
+          <div><label class="field-label" for="tSk">혈청 K (mmol/L)</label><input type="number" id="tSk" inputmode="decimal" step="0.1"></div>
+        </div>
+        <div class="mini-grid-2">
+          <div><label class="field-label" for="tUo">요 Osm</label><input type="number" id="tUo" inputmode="decimal" placeholder="mOsm/kg"></div>
+          <div><label class="field-label" for="tSo">혈청 Osm</label><input type="number" id="tSo" inputmode="decimal" placeholder="mOsm/kg"></div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" id="btnMedCalc">계산하기</button><button class="btn btn-secondary" id="btnMedReset">초기화</button></div>
+      </div>${resHtml}`;
+    document.getElementById("btnMedCalc").addEventListener("click", () => {
+      const uk = parseFloat(document.getElementById("tUk").value);
+      const sk = parseFloat(document.getElementById("tSk").value);
+      const uo = parseFloat(document.getElementById("tUo").value);
+      const so = parseFloat(document.getElementById("tSo").value);
+      if (isNaN(uk) || !sk || !uo || !so) { showToast("모든 값을 입력해 주세요"); return; }
+      const val = (uk * so) / (sk * uo);
+      const warn = uo < so;
+      setMedResult(`TTKG ${val.toFixed(2)}`, warn ? "주의: 요 Osm < 혈청 Osm (해석 신뢰도 낮음)" : "요 Osm ≥ 혈청 Osm 조건 충족", `TTKG: ${val.toFixed(2)}`, warn ? "var(--warning)" : "var(--primary)");
+    });
+    document.getElementById("btnMedReset").addEventListener("click", renderMedCalc);
+  }
+  mount.querySelectorAll("[data-copy-key]").forEach(btn => {
+    btn.addEventListener("click", () => copyText(state.copyStore[btn.dataset.copyKey]));
+  });
+}
+
+// ============================================================================
+// Mode 2: ICU Master -> Detail Push Navigation
+// ============================================================================
+function getEffectiveIcuDrug(id) {
+  const base = DEFAULT_ICU_DRUGS.find(d => d.id === id) || DEFAULT_ICU_DRUGS[0];
+  return state.icuPresets[base.id] ? { ...base, ...state.icuPresets[base.id] } : { ...base };
+}
+
+function computeIcuInfusion(d, weightKg, inputMode, inputVal) {
+  const drugVol = d.amp_vol * d.amp_count;
+  const totalDrug = d.amp_dose * d.amp_count;
+  let totalVol = drugVol;
+  if (d.mix_mode === "undiluted" || d.fluid_vol <= 0) totalVol = drugVol;
+  else if (d.mix_mode === "add") totalVol = d.fluid_vol + drugVol;
+  else {
+    if (drugVol > d.fluid_vol) return { error: `약액 총 부피(${drugVol}mL)가 수액 부피(${d.fluid_vol}mL)보다 큽니다.` };
+    totalVol = d.fluid_vol;
+  }
+  const targetUnit = d.rate_unit.split("/")[0];
+  let convDrug = totalDrug;
+  if (d.amp_unit === "mg" && targetUnit === "mcg") convDrug = totalDrug * 1000;
+  else if (d.amp_unit === "mcg" && targetUnit === "mg") convDrug = totalDrug / 1000;
+
+  const conc = convDrug / totalVol;
+  const needsWt = d.rate_unit.includes("/kg/");
+  if (needsWt && (!weightKg || weightKg <= 0)) return { error: "체중(kg)을 입력해 주세요." };
+  if (!inputVal || inputVal <= 0) return { error: "0보다 큰 값을 입력해 주세요." };
+
+  const timeF = d.rate_unit.endsWith("/min") ? 60 : 1;
+  const wtF = needsWt ? weightKg : 1;
+  let mlHr, doseRate;
+  if (inputMode === "dose") { doseRate = inputVal; mlHr = (doseRate * wtF * timeF) / conc; }
+  else { mlHr = inputVal; doseRate = (mlHr * conc) / (wtF * timeF); }
+  const bagHours = mlHr > 0 ? totalVol / mlHr : 0;
+  return { totalDrug, drugVol, totalVol, conc, concUnit: `${targetUnit}/mL`, mlHr, doseRate, bagHours, bagsPerDay: bagHours > 0 ? 24 / bagHours : 0 };
+}
+
+function renderIcuList() {
+  const cats = ["전체", ...new Set(DEFAULT_ICU_DRUGS.map(d => d.category))];
+  const catBox = document.getElementById("icuCatChips");
+  catBox.innerHTML = cats.map(c => `<button class="chip ${c === state.icuCat ? 'active' : ''}" data-cat="${c}">${c}</button>`).join("");
+  catBox.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    state.icuCat = b.dataset.cat;
+    renderIcuList();
+  }));
+
+  const q = state.icuSearch.trim().toLowerCase();
+  const filtered = DEFAULT_ICU_DRUGS.filter(d => {
+    if (state.icuCat !== "전체" && d.category !== state.icuCat) return false;
+    if (q && !d.name.toLowerCase().includes(q) && !d.eng.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const list = document.getElementById("icuDrugList");
+  if (!filtered.length) {
+    list.innerHTML = `<div style="padding:28px 16px;text-align:center;color:var(--text-muted);font-size:14px;">검색 결과가 없습니다</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(d => `
+    <button class="drug-row" data-id="${d.id}">
+      <div class="drug-row-main">
+        <div class="drug-row-name">${d.name}</div>
+        <div class="drug-row-sub">${d.eng} · ${d.rate_unit}</div>
+      </div>
+      <div class="drug-row-right">
+        <span class="cat-tag">${d.category}</span>
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+    </button>
+  `).join("");
+
+  list.querySelectorAll(".drug-row").forEach(row => row.addEventListener("click", () => {
+    state.icuDrugId = row.dataset.id;
+    const drug = getEffectiveIcuDrug(state.icuDrugId);
+    state.icuInputMode = "dose";
+    state.icuInputVal = drug.start_dose;
+    state.icuFormOpen = false;
+    hapticTick(6);
+    renderIcuDetail();
+    document.getElementById("icuStack").classList.add("in-detail");
+  }));
+}
+
+function renderIcuDetail() {
+  const d = getEffectiveIcuDrug(state.icuDrugId);
+  document.getElementById("icuDetailCat").textContent = d.category;
+  const body = document.getElementById("icuBody");
+  const isAmio = d.id === "amiodarone";
+  const fluidOpts = isAmio ? ["5% DW"] : ["5% DW", "0.9% NS", "원액"];
+
+  body.innerHTML = `
+    <div style="margin:2px 2px 14px;">
+      <div style="font-size:21px;font-weight:800;letter-spacing:-0.025em;color:var(--text);line-height:1.25;">${d.name}</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">${d.eng} · 권장 ${d.min_dose}~${d.max_dose} ${d.rate_unit}</div>
+    </div>
+
+    <div id="icuResultArea"></div>
+
+    <div class="card">
+      <div class="seg-group" id="icuDirSeg" style="margin-bottom:14px;">
+        <button class="seg-btn ${state.icuInputMode === 'dose' ? 'active' : ''}" data-dir="dose">용량 → 속도</button>
+        <button class="seg-btn ${state.icuInputMode === 'rate' ? 'active' : ''}" data-dir="rate">속도 → 용량</button>
+      </div>
+
+      ${d.weight_based ? `
+      <div class="field-stack">
+        <label class="field-label" for="icuWtIn">환자 체중 (kg)</label>
+        <input type="number" id="icuWtIn" inputmode="decimal" value="${state.icuWeight}">
+      </div>` : ""}
+
+      <div class="field-stack">
+        <label class="field-label" for="icuValIn">${state.icuInputMode === 'dose' ? `목표 용량 (${d.rate_unit})` : '주입 속도 (mL/hr)'}</label>
+        <div class="input-row">
+          <button class="btn btn-secondary" id="icuStepMinus" style="width:48px;padding:0;font-size:20px;">−</button>
+          <input type="number" id="icuValIn" inputmode="decimal" step="${d.step}" value="${state.icuInputVal}" style="text-align:center;">
+          <button class="btn btn-secondary" id="icuStepPlus" style="width:48px;padding:0;font-size:20px;">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="disclosure-btn" id="btnIcuToggleForm">
+        <span>조제 조성 설정</span>
+        <span style="font-size:12.5px;font-weight:600;color:var(--primary);">${state.icuFormOpen ? "접기" : "변경"}</span>
+      </button>
+      <div class="disclosure-body ${state.icuFormOpen ? "" : "collapsed"}" id="icuFormBody">
+        <div class="mini-grid-2" style="margin-bottom:12px;">
+          <div><label class="field-label">앰플 함량 (${d.amp_unit})</label><input type="number" id="icuAmpDose" inputmode="decimal" value="${d.amp_dose}"></div>
+          <div><label class="field-label">앰플 부피 (mL)</label><input type="number" id="icuAmpVol" inputmode="decimal" value="${d.amp_vol}"></div>
+          <div><label class="field-label">앰플 수량</label><input type="number" id="icuAmpCnt" inputmode="decimal" value="${d.amp_count}"></div>
+          <div><label class="field-label">수액 부피 (mL)</label><input type="number" id="icuFluidVol" inputmode="decimal" value="${d.fluid_vol}"></div>
+          <div>
+            <label class="field-label">희석 수액 ${isAmio ? '(5% DW)' : ''}</label>
+            <select id="icuFluidName" ${isAmio ? 'disabled' : ''}>${fluidOpts.map(fl => `<option value="${fl}" ${d.fluid_name === fl ? 'selected' : ''}>${fl}</option>`).join("")}</select>
+          </div>
+          <div>
+            <label class="field-label">혼합 방식</label>
+            <select id="icuMixMode">
+              <option value="subtract" ${d.mix_mode === 'subtract' ? 'selected' : ''}>빼고 넣기</option>
+              <option value="add" ${d.mix_mode === 'add' ? 'selected' : ''}>그대로 추가</option>
+              <option value="undiluted" ${d.mix_mode === 'undiluted' ? 'selected' : ''}>원액 단독</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="btn btn-primary btn-sm" id="btnIcuSavePreset">병원 프리셋 저장</button>
+          <button class="btn btn-secondary btn-sm" id="btnIcuResetPreset">기본값</button>
+        </div>
+      </div>
+      <div class="caution-box">${d.note}</div>
+    </div>
+  `;
+
+  const readCurrentForm = () => ({
+    ...d,
+    amp_dose: parseFloat(document.getElementById("icuAmpDose").value) || 0,
+    amp_vol: parseFloat(document.getElementById("icuAmpVol").value) || 0,
+    amp_count: parseFloat(document.getElementById("icuAmpCnt").value) || 0,
+    fluid_vol: parseFloat(document.getElementById("icuFluidVol").value) || 0,
+    fluid_name: isAmio ? "5% DW" : document.getElementById("icuFluidName").value,
+    mix_mode: document.getElementById("icuMixMode").value
+  });
+
+  const recalc = () => {
+    const cur = readCurrentForm();
+    const wtEl = document.getElementById("icuWtIn");
+    if (wtEl) state.icuWeight = parseFloat(wtEl.value) || 0;
+    state.icuInputVal = parseFloat(document.getElementById("icuValIn").value) || 0;
+    const res = computeIcuInfusion(cur, state.icuWeight, state.icuInputMode, state.icuInputVal);
+    const area = document.getElementById("icuResultArea");
+    if (res.error) {
+      area.innerHTML = `<div class="caution-box" style="margin:0 0 14px;color:var(--danger);">${res.error}</div>`;
+      return;
+    }
+    const mixLabel = cur.mix_mode === "undiluted" ? "원액 그대로" : (cur.mix_mode === "subtract" ? `${cur.fluid_name} ${cur.fluid_vol}mL (빼고 믹스)` : `${cur.fluid_name} ${cur.fluid_vol}mL + 약액`);
+    const emr = `[${cur.name}] ${cur.amp_dose}${cur.amp_unit} × ${cur.amp_count}Amp + ${mixLabel} (총 ${res.totalVol}mL, ${res.conc.toFixed(2)} ${res.concUnit})\n→ ${res.mlHr.toFixed(1)} mL/hr (${res.doseRate.toFixed(3)} ${cur.rate_unit}${cur.weight_based ? `, ${state.icuWeight}kg` : ""})`;
+    state.copyStore.icu = emr;
+
+    const mainVal = state.icuInputMode === "dose" ? `${res.mlHr.toFixed(1)} mL/hr` : `${res.doseRate.toFixed(3)} ${cur.rate_unit}`;
+    const subVal = state.icuInputMode === "dose" ? `목표 용량 ${res.doseRate.toFixed(3)} ${cur.rate_unit}` : `주입 속도 ${res.mlHr.toFixed(1)} mL/hr`;
+
+    area.innerHTML = `
+      <div class="icu-hero">
+        <div class="icu-hero-top">
+          <span>실시간 계산 결과</span>
+          <button class="copy-btn" id="btnCopyIcu" style="background:rgba(255,255,255,0.2);color:#FFFFFF;">오더 복사</button>
+        </div>
+        <div class="icu-hero-val">${mainVal}</div>
+        <div class="icu-hero-sub">${subVal}</div>
+        <div class="icu-metrics">
+          <div class="icu-metric"><div class="icu-metric-k">최종 농도</div><div class="icu-metric-v">${res.conc.toFixed(1)} ${res.concUnit}</div></div>
+          <div class="icu-metric"><div class="icu-metric-k">1 Bag 유지</div><div class="icu-metric-v">${res.bagHours.toFixed(1)} hr</div></div>
+          <div class="icu-metric"><div class="icu-metric-k">24h 소모</div><div class="icu-metric-v">${res.bagsPerDay.toFixed(1)} Bag</div></div>
+        </div>
+      </div>
+      <div class="card" style="padding:14px;"><div class="emr-box">${emr}</div></div>
+    `;
+    document.getElementById("btnCopyIcu").addEventListener("click", () => copyText(state.copyStore.icu));
+  };
+
+  document.getElementById("btnIcuToggleForm").addEventListener("click", () => {
+    state.icuFormOpen = !state.icuFormOpen;
+    document.getElementById("icuFormBody").classList.toggle("collapsed", !state.icuFormOpen);
+    document.querySelector("#btnIcuToggleForm span:last-child").textContent = state.icuFormOpen ? "접기" : "변경";
+  });
+
+  body.querySelectorAll("#icuDirSeg .seg-btn").forEach(b => b.addEventListener("click", () => {
+    state.icuInputMode = b.dataset.dir;
+    hapticTick(5);
+    renderIcuDetail();
+  }));
+  document.getElementById("icuStepMinus").addEventListener("click", () => {
+    const step = state.icuInputMode === "dose" ? d.step : 1;
+    document.getElementById("icuValIn").value = Math.max(step, Math.round((state.icuInputVal - step) * 1000) / 1000);
+    hapticTick(4);
+    recalc();
+  });
+  document.getElementById("icuStepPlus").addEventListener("click", () => {
+    const step = state.icuInputMode === "dose" ? d.step : 1;
+    document.getElementById("icuValIn").value = Math.round((state.icuInputVal + step) * 1000) / 1000;
+    hapticTick(4);
+    recalc();
+  });
+  ["icuWtIn", "icuValIn", "icuAmpDose", "icuAmpVol", "icuAmpCnt", "icuFluidVol", "icuFluidName", "icuMixMode"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.addEventListener("input", recalc); el.addEventListener("change", recalc); }
+  });
+  document.getElementById("btnIcuSavePreset").addEventListener("click", () => {
+    const cur = readCurrentForm();
+    state.icuPresets[d.id] = {
+      amp_dose: cur.amp_dose, amp_vol: cur.amp_vol, amp_count: cur.amp_count,
+      fluid_vol: cur.fluid_vol, fluid_name: cur.fluid_name, mix_mode: cur.mix_mode
+    };
+    safeSet("drsong_icu_presets", state.icuPresets);
+    hapticTick(10);
+    showToast(`${d.name} 프리셋 저장됨`);
+  });
+  document.getElementById("btnIcuResetPreset").addEventListener("click", () => {
+    delete state.icuPresets[d.id];
+    safeSet("drsong_icu_presets", state.icuPresets);
+    hapticTick(8);
+    showToast("기본 조성으로 복원됨");
+    renderIcuDetail();
+  });
+  recalc();
+}
+
+// ============================================================================
+// Mode 3: IV Dilution Master -> Detail Push Navigation
+// ============================================================================
+function extractMl(str) {
+  const m = /(\d+(?:\.\d+)?)\s*mL/i.exec(str || "");
+  return m ? parseFloat(m[1]) : null;
+}
+
+function computeDilutionOrder(drug, scIdx, weightKg, crcl, fluidRestrict) {
+  const sc = drug.scenarios[Math.min(Math.max(0, scIdx), drug.scenarios.length - 1)];
+  const ctype = drug.calc_type;
+  let renalBadge = ["표준 용량", "ok"];
+  let doseStr = "", intervalStr = "", fluidStr = "", rateStr = "";
+
+  if (ctype === "tmp_smx") {
+    let dailyTmp = sc.mg_kg_day * weightKg;
+    intervalStr = sc.interval;
+    if (crcl < 15) { dailyTmp *= 0.5; renalBadge = [`CrCl ${crcl} · 투여 비권장 / 50% 이하 감량`, "danger"]; }
+    else if (crcl <= 30) { dailyTmp *= 0.5; renalBadge = [`CrCl ${crcl} (15~30) · 50% 신기능 감량`, "warn"]; }
+    else { renalBadge = [`CrCl ${crcl} (>30) · 표준 용량`, "ok"]; }
+    const amps = Math.max(0.5, Math.round(((dailyTmp / sc.freq) / 80) * 2) / 2);
+    const reqVol = Math.round(amps * (fluidRestrict ? 75 : 125));
+    const bagVol = reqVol <= 100 ? 100 : reqVol <= 250 ? 250 : reqVol <= 500 ? 500 : 1000;
+    doseStr = `TMP ${amps * 80} mg (${amps} Amp)`;
+    fluidStr = `5% DW ${reqVol} mL (권장 ${bagVol} mL)`;
+    rateStr = `60~90분 (${Math.round(reqVol / 1.5)}~${Math.round(reqVol)} mL/hr)`;
+  } else if (ctype === "vancomycin") {
+    const doseMg = Math.max(500, Math.round(Math.min(sc.max_dose, sc.mg_kg * weightKg) / 250) * 250);
+    if (crcl >= 50) { intervalStr = "q12h"; renalBadge = [`CrCl ${crcl} (≥50) · 표준 간격 q12h`, "ok"]; }
+    else if (crcl >= 30) { intervalStr = "q24h"; renalBadge = [`CrCl ${crcl} (30~49) · 간격 연장 q24h`, "warn"]; }
+    else if (crcl >= 15) { intervalStr = "q24~48h (TDM)"; renalBadge = [`CrCl ${crcl} (15~29) · q24~48h 감량`, "warn"]; }
+    else { intervalStr = "초회 Loading 후 TDM"; renalBadge = [`CrCl ${crcl} (<15) · TDM 기반 재투여`, "danger"]; }
+    const minVol = doseMg / (fluidRestrict ? 10 : 5);
+    const bagVol = minVol <= 100 ? 100 : minVol <= 250 ? 250 : 500;
+    let mins = Math.max(60, Math.round(doseMg / 15 / 15) * 15);
+    if (doseMg > 1000 && mins < 90) mins = 90;
+    if (doseMg >= 1500 && mins < 120) mins = 120;
+    doseStr = `${doseMg} mg`;
+    fluidStr = `NS/D5W ${bagVol} mL (${(doseMg / bagVol).toFixed(1)} mg/mL)`;
+    rateStr = `${mins}분 (${Math.round(bagVol / (mins / 60))} mL/hr)`;
+  } else if (ctype === "acyclovir") {
+    let doseMg = Math.max(100, Math.round((sc.mg_kg * weightKg) / 50) * 50);
+    if (crcl >= 50) { intervalStr = "q8h"; renalBadge = [`CrCl ${crcl} (≥50) · 표준 q8h`, "ok"]; }
+    else if (crcl >= 25) { intervalStr = "q12h"; renalBadge = [`CrCl ${crcl} (25~49) · 간격 연장 q12h`, "warn"]; }
+    else if (crcl >= 10) { intervalStr = "q24h"; renalBadge = [`CrCl ${crcl} (10~24) · 간격 연장 q24h`, "warn"]; }
+    else { doseMg = Math.max(100, Math.round((doseMg * 0.5) / 50) * 50); intervalStr = "q24h (50% 감량)"; renalBadge = [`CrCl ${crcl} (<10) · 50% 감량 + q24h`, "danger"]; }
+    const bagVol = doseMg / 7 <= 100 ? 100 : doseMg / 7 <= 250 ? 250 : 500;
+    doseStr = `${doseMg} mg`;
+    fluidStr = `NS/D5W ${bagVol} mL (${(doseMg / bagVol).toFixed(1)} mg/mL)`;
+    rateStr = `60분 이상 (${bagVol} mL/hr)`;
+  } else if (ctype === "ganciclovir") {
+    const isInd = sc.mode === "induction";
+    let mgKg = 5.0;
+    if (crcl >= 70) { mgKg = 5.0; intervalStr = isInd ? "q12h" : "q24h"; renalBadge = [`CrCl ${crcl} (≥70) · 표준 용량`, "ok"]; }
+    else if (crcl >= 50) { mgKg = 2.5; intervalStr = isInd ? "q12h" : "q24h"; renalBadge = [`CrCl ${crcl} (50~69) · 50% 감량`, "warn"]; }
+    else if (crcl >= 25) { mgKg = isInd ? 2.5 : 1.25; intervalStr = "q24h"; renalBadge = [`CrCl ${crcl} (25~49) · 감량 적용`, "warn"]; }
+    else if (crcl >= 10) { mgKg = isInd ? 1.25 : 0.625; intervalStr = "q24h"; renalBadge = [`CrCl ${crcl} (10~24) · 감량 적용`, "warn"]; }
+    else { mgKg = isInd ? 1.25 : 0.625; intervalStr = "주 3회 (투석 후)"; renalBadge = [`CrCl ${crcl} (<10) · 투석 후 주 3회`, "danger"]; }
+    const doseMg = Math.round((mgKg * weightKg) / 10) * 10;
+    const bagVol = doseMg <= 1000 ? 100 : 250;
+    doseStr = `${doseMg} mg (${mgKg} mg/kg)`;
+    fluidStr = `NS/D5W ${bagVol} mL (${(doseMg / bagVol).toFixed(1)} mg/mL)`;
+    rateStr = `60분 이상 (${bagVol} mL/hr)`;
+  } else if (ctype === "ferinject") {
+    const totalNeed = weightKg < 35 ? 500 : weightKg < 70 ? (sc.hb_low ? 1500 : 1000) : (sc.hb_low ? 2000 : 1500);
+    const maxSingle = Math.min(1000, Math.round((20 * weightKg) / 100) * 100);
+    const singleDose = Math.min(totalNeed, maxSingle);
+    fluidStr = singleDose <= 500 ? "NS 100 mL" : "NS 250 mL";
+    rateStr = singleDose <= 500 ? "≥ 6~15분 (400~600 mL/hr)" : "≥ 15분 (≤ 1,000 mL/hr)";
+    const remain = Math.max(0, totalNeed - singleDose);
+    doseStr = `1회 ${singleDose} mg (총 ${totalNeed} mg)`;
+    intervalStr = remain > 0 ? `잔여 ${remain}mg ≥7일 후` : "단회 완료";
+    renalBadge = [`체중 ${weightKg}kg · 1회 상한 ${maxSingle}mg`, "ok"];
+  } else if (ctype === "ivig") {
+    const dayG = Math.round(sc.g_kg * weightKg * 10) / 10;
+    doseStr = `${dayG} g/day (총 ${Math.round(dayG * sc.days * 10) / 10} g)`;
+    intervalStr = `q24h × ${sc.days}일`;
+    fluidStr = "원액 그대로 (단독 라인)";
+    rateStr = `시작 ${(0.5 * weightKg).toFixed(1)} → 최대 ${(3.0 * weightKg).toFixed(1)} mL/hr`;
+    renalBadge = [`체중 ${weightKg}kg 기준 속도`, "ok"];
+  } else if (ctype === "phenytoin") {
+    const doseMg = Math.min(1500, Math.round((sc.mg_kg * weightKg) / 50) * 50);
+    const minMins = Math.max(20, Math.round(doseMg / sc.max_rate));
+    const bagVol = doseMg <= 1000 ? 100 : 250;
+    doseStr = `${doseMg} mg`;
+    intervalStr = "단회 Loading";
+    fluidStr = `NS ${bagVol} mL (${(doseMg / bagVol).toFixed(1)} mg/mL)`;
+    rateStr = `≥ ${minMins}분 (≤ ${Math.round(bagVol / (minMins / 60))} mL/hr)`;
+    renalBadge = [`최대 속도 ≤${sc.max_rate} mg/min 기준`, "warn"];
+  } else if (ctype === "acetaminophen") {
+    if (sc.is_propa) {
+      if (weightKg >= 50) { doseStr = "프로파세타몰 2 g (AAP 1 g)"; intervalStr = "q6h (최대 8g/day)"; }
+      else { const mg = Math.round((30 * weightKg) / 100) * 100; doseStr = `프로파세타몰 ${mg} mg (AAP ${mg/2} mg)`; intervalStr = "q6h"; }
+      fluidStr = "NS/D5W 100 mL";
+    } else {
+      if (weightKg >= 50) { doseStr = "1,000 mg (1 g)"; intervalStr = "q6h (최대 4g/day)"; }
+      else { const mg = Math.round((15 * weightKg) / 50) * 50; doseStr = `${mg} mg (15 mg/kg)`; intervalStr = "q6h (최대 3g/day)"; }
+      fluidStr = "프리믹스 100 mL";
+    }
+    rateStr = "15분 (400 mL/hr)";
+    renalBadge = [`체중 ${weightKg}kg 기준 용량`, "ok"];
+  } else if (ctype === "weight_simple") {
+    if (sc.fixed_dose) doseStr = sc.fixed_dose;
+    else {
+      let val = sc.mg_kg * weightKg;
+      if (sc.max_dose) val = Math.min(sc.max_dose, val);
+      val = val >= 200 ? Math.round(val / 50) * 50 : Math.round(val / 10) * 10;
+      doseStr = `${val} ${sc.unit}`;
+    }
+    intervalStr = sc.interval; fluidStr = sc.fluid;
+    const vol = extractMl(fluidStr);
+    rateStr = vol ? `${sc.mins}분 (${Math.round(vol / (sc.mins / 60))} mL/hr)` : `${sc.mins}분 정주`;
+    renalBadge = sc.renal_note ? [`CrCl ${crcl} 참고: ${sc.renal_note}`, crcl < 50 ? "warn" : "ok"] : [`체중 ${weightKg}kg 기준`, "ok"];
+  } else if (ctype === "renal_table") {
+    let chosen = sc.rules[sc.rules.length - 1];
+    for (const r of sc.rules) { if (crcl >= r[0]) { chosen = r; break; } }
+    const [minCrcl, dS, ivS, flS, mins, note] = chosen;
+    doseStr = dS; intervalStr = ivS; fluidStr = flS;
+    const vol = extractMl(fluidStr);
+    rateStr = vol ? `${mins}분 (${Math.round(vol / (mins / 60))} mL/hr)` : `${mins}분 정주`;
+    renalBadge = [`CrCl ${crcl} · ${note}`, minCrcl === sc.rules[0][0] ? "ok" : (crcl < 15 ? "danger" : "warn")];
+  } else {
+    doseStr = sc.dose; intervalStr = sc.interval; fluidStr = sc.fluid;
+    const vol = extractMl(fluidStr);
+    rateStr = (vol && sc.mins > 0) ? `${sc.mins}분 (${Math.round(vol / (sc.mins / 60))} mL/hr)` : `${sc.mins}분 정주`;
+    renalBadge = ["표준 고정 용법", "ok"];
+  }
+
+  return {
+    doseStr, intervalStr, fluidStr, rateStr, renalBadge,
+    orderText: `[${drug.name} (${drug.brand})]\n${doseStr} + ${fluidStr}\n→ IV ${intervalStr} / ${rateStr}`
+  };
+}
+
+function renderIvList() {
+  const cats = ["전체", ...new Set(DEFAULT_DILUTION_DRUGS.map(d => d.category))];
+  const catBox = document.getElementById("ivCatChips");
+  catBox.innerHTML = cats.map(c => `<button class="chip ${c === state.ivCat ? 'active' : ''}" data-cat="${c}">${c}</button>`).join("");
+  catBox.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    state.ivCat = b.dataset.cat;
+    renderIvList();
+  }));
+
+  const q = state.ivSearch.trim().toLowerCase();
+  const filtered = DEFAULT_DILUTION_DRUGS.filter(d => {
+    if (state.ivCat !== "전체" && d.category !== state.ivCat) return false;
+    if (q && !d.name.toLowerCase().includes(q) && !d.eng.toLowerCase().includes(q) && !d.brand.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const list = document.getElementById("ivDrugList");
+  if (!filtered.length) {
+    list.innerHTML = `<div style="padding:28px 16px;text-align:center;color:var(--text-muted);font-size:14px;">검색 결과가 없습니다</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(d => `
+    <button class="drug-row" data-id="${d.id}">
+      <div class="drug-row-main">
+        <div class="drug-row-name">${d.name}</div>
+        <div class="drug-row-sub">${d.brand} · ${d.eng}</div>
+      </div>
+      <div class="drug-row-right">
+        <span class="cat-tag">${d.category}</span>
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+    </button>
+  `).join("");
+
+  list.querySelectorAll(".drug-row").forEach(row => row.addEventListener("click", () => {
+    state.ivDrugId = row.dataset.id;
+    state.ivScenarioIdx = 0;
+    state.ivRestrict = false;
+    hapticTick(6);
+    renderIvDetail();
+    document.getElementById("ivStack").classList.add("in-detail");
+  }));
+}
+
+function renderIvDetail() {
+  const drug = DEFAULT_DILUTION_DRUGS.find(d => d.id === state.ivDrugId) || DEFAULT_DILUTION_DRUGS[0];
+  const dilEl = document.getElementById("ivDetailDiluent");
+  dilEl.textContent = drug.diluent;
+  dilEl.style.background = drug.diluent_warn ? "#FEE2E2" : "var(--secondary)";
+  dilEl.style.color = drug.diluent_warn ? "#B91C1C" : "var(--text-muted)";
+
+  const res = computeDilutionOrder(drug, state.ivScenarioIdx, Math.max(1, state.ivWeight), Math.max(0, state.ivCrcl), state.ivRestrict);
+  state.copyStore.iv = res.orderText;
+  const badgeCls = res.renalBadge[1] === "danger" ? "status-danger" : res.renalBadge[1] === "warn" ? "status-warn" : "status-ok";
+
+  const body = document.getElementById("ivBody");
+  body.innerHTML = `
+    <div style="margin:2px 2px 14px;">
+      <div style="font-size:21px;font-weight:800;letter-spacing:-0.025em;color:var(--text);line-height:1.25;">${drug.name}</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">${drug.brand} · ${drug.eng}</div>
+    </div>
+
+    <div class="patient-pills" style="margin-bottom:14px;">
+      <div class="ppill"><span>체중 (kg)</span><input type="number" id="ivDetWt" inputmode="decimal" value="${state.ivWeight}"></div>
+      <div class="ppill"><span>CrCl</span><input type="number" id="ivDetCrcl" inputmode="decimal" value="${state.ivCrcl}"></div>
+    </div>
+
+    <div class="card">
+      <div class="status-badge ${badgeCls}">${res.renalBadge[0]}</div>
+      <div class="mini-grid-2" style="margin-bottom:14px;">
+        <div class="kv-card"><div class="kv-k">1회 용량</div><div class="kv-v" style="color:var(--primary);">${res.doseStr}</div></div>
+        <div class="kv-card"><div class="kv-k">투여 간격</div><div class="kv-v">${res.intervalStr}</div></div>
+        <div class="kv-card"><div class="kv-k">권장 수액</div><div class="kv-v">${res.fluidStr}</div></div>
+        <div class="kv-card"><div class="kv-k">주입 속도</div><div class="kv-v" style="color:var(--primary);">${res.rateStr}</div></div>
+      </div>
+      <div class="emr-box" style="margin-bottom:12px;">${res.orderText}</div>
+      <button class="btn btn-primary" id="btnCopyIv" style="width:100%;">EMR 오더 복사</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px;">적응증 및 용법</div>
+      ${drug.scenarios.map((s, idx) => `
+        <button class="scenario-btn ${idx === state.ivScenarioIdx ? 'active' : ''}" data-sc="${idx}">
+          <span>${s.label}</span>
+          <span>${idx === state.ivScenarioIdx ? '선택' : ''}</span>
+        </button>
+      `).join("")}
+      ${drug.has_restrict ? `
+        <div class="toggle-row" id="ivRestrictToggle">
+          <div class="toggle-copy">
+            <div class="toggle-text">수액 제한</div>
+            <div class="toggle-sub">${state.ivRestrict ? '고농도 최소 희석 적용' : '표준 희석 농도 적용'}</div>
+          </div>
+          <div class="switch-track ${state.ivRestrict ? 'on' : ''}"><div class="switch-knob"></div></div>
+        </div>` : ""}
+      <div class="caution-box">${drug.caution}</div>
+    </div>
+  `;
+
+  document.getElementById("btnCopyIv").addEventListener("click", () => copyText(state.copyStore.iv));
+  document.getElementById("ivDetWt").addEventListener("input", (e) => {
+    state.ivWeight = parseFloat(e.target.value) || 0;
+    document.getElementById("ivWeight").value = e.target.value;
+    renderIvDetail();
+  });
+  document.getElementById("ivDetCrcl").addEventListener("input", (e) => {
+    state.ivCrcl = parseFloat(e.target.value) || 0;
+    document.getElementById("ivCrcl").value = e.target.value;
+    renderIvDetail();
+  });
+  body.querySelectorAll(".scenario-btn").forEach(b => b.addEventListener("click", () => {
+    state.ivScenarioIdx = Number(b.dataset.sc);
+    hapticTick(5);
+    renderIvDetail();
+  }));
+  const rt = document.getElementById("ivRestrictToggle");
+  if (rt) rt.addEventListener("click", () => { state.ivRestrict = !state.ivRestrict; hapticTick(8); renderIvDetail(); });
+}
+
+// ============================================================================
+// Init
+// ============================================================================
+function initApp() {
+  document.querySelectorAll(".device-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".device-btn").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      const frame = document.getElementById("phoneFrame");
+      frame.classList.remove("device-galaxy", "device-full");
+      if (btn.dataset.device === "galaxy") frame.classList.add("device-galaxy");
+      else if (btn.dataset.device === "full") frame.classList.add("device-full");
+    });
+  });
+
+  const now = new Date();
+  document.getElementById("simClock").textContent = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+
+  setupFluidDrawer();
+  setupFluidSheet();
+  setupSpringTabs();
+
+  document.getElementById("btnMenu").addEventListener("click", openDrawer);
+  document.querySelectorAll(".bnav-btn, .drawer-item[data-mode]").forEach(btn => {
+    btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+  });
+
+  document.getElementById("btnOpenAbout").addEventListener("click", openAboutSheet);
+  document.getElementById("btnDrawerAbout").addEventListener("click", openAboutSheet);
+  document.getElementById("btnCloseAbout").addEventListener("click", closeAboutSheet);
+
+  const eggBox = document.getElementById("eggBox");
+  eggBox.addEventListener("click", () => {
+    state.eggRevealed = !state.eggRevealed;
+    hapticTick(10);
+    eggBox.classList.toggle("revealed", state.eggRevealed);
+    eggBox.innerHTML = state.eggRevealed
+      ? "다들 내과 빨리 그만두고 미용하세요...<br>(진심입니다. 피부·미용으로 탈출 기원)"
+      : "내과 송선생의 진심 보기";
+  });
+
+  document.querySelectorAll("#basicSubtabs .subtab-btn").forEach(b => {
+    b.addEventListener("click", () => selectBasicTab(Number(b.dataset.tab)));
+  });
+
+  document.querySelectorAll("#calcGrid .ckey").forEach(b => {
+    b.addEventListener("click", () => handleCalcKey(b.dataset.key));
+  });
+  document.getElementById("btnCopyCalc").addEventListener("click", () => copyText(state.calcVal));
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (sheetOpen) closeAboutSheet();
+      else if (drawerOpen) closeDrawer();
+      return;
+    }
+    if (state.mode !== "basic" || state.basicTab !== 0) return;
+    if (document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    if ("0123456789.+-*/".includes(e.key)) handleCalcKey(e.key);
+    else if (e.key === "Enter" || e.key === "=") { e.preventDefault(); handleCalcKey("="); }
+    else if (e.key === "Backspace") handleCalcKey("BS");
+    else if (e.key.toLowerCase() === "c") handleCalcKey("C");
+  });
+
+  ["t1Start", "t1End", "t2Base", "t3Base"].forEach(id => attachDateOverwrite(document.getElementById(id)));
+  document.querySelectorAll("[data-today]").forEach(btn => {
+    btn.addEventListener("click", () => { document.getElementById(btn.dataset.today).value = todayStr(); });
+  });
+  bindToggle("t1IncToggle", "t1IncTrack", "t1IncLabel", "t1Inc");
+  bindToggle("t2IncToggle", "t2IncTrack", "t2IncLabel", "t2Inc");
+  bindToggle("t3IncToggle", "t3IncTrack", "t3IncLabel", "t3Inc");
+
+  document.getElementById("btnCalcT1").addEventListener("click", calcTab1);
+  document.getElementById("btnResetT1").addEventListener("click", () => {
+    document.getElementById("t1Start").value = todayStr();
+    document.getElementById("t1End").value = todayStr();
+    document.getElementById("t1ResMain").textContent = "결과가 여기에 표시됩니다";
+    document.getElementById("t1ResSub").textContent = "";
+  });
+  document.getElementById("btnCalcT2").addEventListener("click", calcTab2);
+  document.getElementById("btnResetT2").addEventListener("click", () => {
+    document.getElementById("t2Base").value = todayStr();
+    document.getElementById("t2Days").value = "14";
+    document.getElementById("t2ResMain").textContent = "결과가 여기에 표시됩니다";
+    document.getElementById("t2ResSub").textContent = "";
+  });
+  document.getElementById("btnCalcT3").addEventListener("click", calcTab3);
+  document.getElementById("btnResetT3").addEventListener("click", () => {
+    document.getElementById("t3Base").value = todayStr();
+    document.getElementById("t3Days").value = "14";
+    document.getElementById("t3ResMain").textContent = "결과가 여기에 표시됩니다";
+    document.getElementById("t3ResSub").textContent = "";
+  });
+  document.querySelectorAll("[data-copy-key]").forEach(btn => {
+    btn.addEventListener("click", () => copyText(state.copyStore[btn.dataset.copyKey]));
+  });
+
+  document.getElementById("medCalcSelect").addEventListener("change", (e) => {
+    state.medCalc = e.target.value;
+    renderMedCalc();
+  });
+  renderMedCalc();
+
+  // ICU Master-Detail
+  document.getElementById("icuSearch").addEventListener("input", (e) => { state.icuSearch = e.target.value; renderIcuList(); });
+  document.getElementById("btnIcuBack").addEventListener("click", () => {
+    hapticTick(5);
+    document.getElementById("icuStack").classList.remove("in-detail");
+  });
+  renderIcuList();
+
+  // IV Master-Detail
+  document.getElementById("ivWeight").addEventListener("input", (e) => { state.ivWeight = parseFloat(e.target.value) || 0; });
+  document.getElementById("ivCrcl").addEventListener("input", (e) => { state.ivCrcl = parseFloat(e.target.value) || 0; });
+  document.getElementById("ivSearch").addEventListener("input", (e) => { state.ivSearch = e.target.value; renderIvList(); });
+  document.getElementById("btnIvBack").addEventListener("click", () => {
+    hapticTick(5);
+    document.getElementById("ivStack").classList.remove("in-detail");
+  });
+  renderIvList();
+
+  applyTheme(state.theme);
+  playLaunchAnimation();
+}
+
+window.addEventListener("DOMContentLoaded", initApp);
+</script>
+
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
