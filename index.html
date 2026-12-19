@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="DrSongCalc">
 <meta name="mobile-web-app-capable" content="yes">
-<meta id="meta-theme-color" name="theme-color" content="#2563EB">
+<meta id="meta-theme-color" name="theme-color" content="#FFFFFF">
 <title>DrSongCalc</title>
 <link rel="manifest" href="./manifest.json">
 <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
@@ -2033,7 +2033,7 @@ function applyTheme(themeKey) {
 
   document.getElementById("themeNameBadge").textContent = info.name;
   const metaTheme = document.getElementById("meta-theme-color");
-  if (metaTheme) metaTheme.setAttribute("content", c.primary);
+  if (metaTheme) metaTheme.setAttribute("content", "#FFFFFF");
 
   renderThemeGrid();
 }
