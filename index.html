@@ -3185,14 +3185,14 @@ function renderIvDetail() {
     </div>
 
     <div class="card">
-      <div class="status-badge ${badgeCls}">${res.renalBadge[0]}</div>
+      <div class="status-badge ${badgeCls}" id="ivBadge">${res.renalBadge[0]}</div>
       <div class="mini-grid-2" style="margin-bottom:14px;">
-        <div class="kv-card"><div class="kv-k">1회 용량</div><div class="kv-v" style="color:var(--primary);">${res.doseStr}</div></div>
-        <div class="kv-card"><div class="kv-k">투여 간격</div><div class="kv-v">${res.intervalStr}</div></div>
-        <div class="kv-card"><div class="kv-k">권장 수액</div><div class="kv-v">${res.fluidStr}</div></div>
-        <div class="kv-card"><div class="kv-k">주입 속도</div><div class="kv-v" style="color:var(--primary);">${res.rateStr}</div></div>
+        <div class="kv-card"><div class="kv-k">1회 용량</div><div class="kv-v" id="ivOutDose" style="color:var(--primary);">${res.doseStr}</div></div>
+        <div class="kv-card"><div class="kv-k">투여 간격</div><div class="kv-v" id="ivOutInterval">${res.intervalStr}</div></div>
+        <div class="kv-card"><div class="kv-k">권장 수액</div><div class="kv-v" id="ivOutFluid">${res.fluidStr}</div></div>
+        <div class="kv-card"><div class="kv-k">주입 속도</div><div class="kv-v" id="ivOutRate" style="color:var(--primary);">${res.rateStr}</div></div>
       </div>
-      <div class="emr-box" style="margin-bottom:12px;">${res.orderText}</div>
+      <div class="emr-box" id="ivOutEmr" style="margin-bottom:12px;">${res.orderText}</div>
       <button class="btn btn-primary" id="btnCopyIv" style="width:100%;">EMR 오더 복사</button>
     </div>
 
@@ -3216,16 +3216,35 @@ function renderIvDetail() {
     </div>
   `;
 
+  function updateIvOutputs() {
+    const nextRes = computeDilutionOrder(drug, state.ivScenarioIdx, Math.max(1, state.ivWeight), Math.max(0, state.ivCrcl), state.ivRestrict);
+    state.copyStore.iv = nextRes.orderText;
+    const nextBadgeCls = nextRes.renalBadge[1] === "danger" ? "status-danger" : nextRes.renalBadge[1] === "warn" ? "status-warn" : "status-ok";
+    const badgeEl = document.getElementById("ivBadge");
+    if (badgeEl) {
+      badgeEl.className = "status-badge " + nextBadgeCls;
+      badgeEl.textContent = nextRes.renalBadge[0];
+    }
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt("ivOutDose", nextRes.doseStr);
+    setTxt("ivOutInterval", nextRes.intervalStr);
+    setTxt("ivOutFluid", nextRes.fluidStr);
+    setTxt("ivOutRate", nextRes.rateStr);
+    setTxt("ivOutEmr", nextRes.orderText);
+  }
+
   document.getElementById("btnCopyIv").addEventListener("click", () => copyText(state.copyStore.iv));
   document.getElementById("ivDetWt").addEventListener("input", (e) => {
-    state.ivWeight = parseFloat(e.target.value) || 0;
+    const v = parseFloat(e.target.value);
+    state.ivWeight = Number.isFinite(v) ? v : 0;
     document.getElementById("ivWeight").value = e.target.value;
-    renderIvDetail();
+    updateIvOutputs();
   });
   document.getElementById("ivDetCrcl").addEventListener("input", (e) => {
-    state.ivCrcl = parseFloat(e.target.value) || 0;
+    const v = parseFloat(e.target.value);
+    state.ivCrcl = Number.isFinite(v) ? v : 0;
     document.getElementById("ivCrcl").value = e.target.value;
-    renderIvDetail();
+    updateIvOutputs();
   });
   body.querySelectorAll(".scenario-btn").forEach(b => b.addEventListener("click", () => {
     state.ivScenarioIdx = Number(b.dataset.sc);
