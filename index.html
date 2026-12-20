@@ -1433,6 +1433,42 @@ input.date-mono {
 }
 
 /* 3-Signal Accessibility */
+
+/* Mobile Chrome / High-Refresh (120Hz) GPU Compositor Optimization */
+.mode-pane, .stack-master, .stack-detail, .subtab-pane, .list-scroll, .detail-scroll {
+  contain: layout style paint;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.tab-track, .drawer-panel, .sheet-panel, .stack-master, .stack-detail {
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.drawer-backdrop, .sheet-backdrop {
+  will-change: opacity;
+}
+@media (pointer: coarse), (max-width: 768px) {
+  .app-header {
+    backdrop-filter: blur(10px) saturate(150%);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+  }
+  .bottom-nav {
+    backdrop-filter: blur(12px) saturate(155%);
+    -webkit-backdrop-filter: blur(12px) saturate(155%);
+  }
+  /* Drawer is 94% opaque; skipping real-time blur during drag locks 120fps on Android Chrome */
+  .drawer-panel {
+    background: var(--drawer-bg-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .toast {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mode-pane, .stack-master, .stack-detail, .app-inner, .switch-knob, .toast {
     transition: opacity 180ms ease !important;
