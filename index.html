@@ -17,7 +17,10 @@
 :root {
   --bg: #F2F4F7;
   --card: #FFFFFF;
-  --chrome-glass: rgba(255, 255, 255, 0.82);
+  --chrome-glass: rgba(255, 255, 255, 0.74);
+  --glass-pill-bg: rgba(255, 255, 255, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.68);
+  --glass-highlight: rgba(255, 255, 255, 0.86);
   --primary: #2563EB;
   --primary-hover: #1D4ED8;
   --primary-soft: #EFF6FF;
@@ -250,7 +253,7 @@ svg.ic-sm { width: 16px; height: 16px; }
   box-shadow: 0 0 0 1px rgba(110, 118, 128, 0.55), 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
-/* Translucent Floating Header (No heavy border) */
+/* Liquid Glass Header (Functional Layer) */
 .app-header {
   position: absolute;
   top: 0;
@@ -260,11 +263,12 @@ svg.ic-sm { width: 16px; height: 16px; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--safe-top) 14px 0;
+  padding: var(--safe-top) clamp(14px, 4vw, 18px) 0;
   background: var(--chrome-glass);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  box-shadow: 0 1px 0 var(--border-subtle);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border-bottom: 0.5px solid var(--glass-border);
+  box-shadow: inset 0 -0.5px 0 var(--glass-highlight), 0 2px 12px rgba(15, 23, 42, 0.04);
   z-index: 12;
 }
 
@@ -349,7 +353,7 @@ svg.ic-sm { width: 16px; height: 16px; }
   flex-direction: column;
   overflow: hidden;
   padding-top: calc(56px + var(--safe-top));
-  padding-bottom: calc(64px + var(--safe-bottom));
+  padding-bottom: 0;
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, 8px, 0);
@@ -361,21 +365,23 @@ svg.ic-sm { width: 16px; height: 16px; }
   transform: translate3d(0, 0, 0);
 }
 
-/* Translucent Floating Bottom Navigation */
+/* Floating Capsule Liquid Glass Bottom Navigation */
 .bottom-nav {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: calc(64px + var(--safe-bottom));
+  left: 14px;
+  right: 14px;
+  bottom: calc(10px + var(--safe-bottom));
+  height: 60px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  background: var(--chrome-glass);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  box-shadow: 0 -1px 0 var(--border-subtle);
-  padding: 6px 10px calc(6px + var(--safe-bottom));
-  gap: 6px;
+  background: var(--glass-pill-bg);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 0.5px solid var(--glass-border);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), 0 8px 28px rgba(15, 23, 42, 0.12), 0 1.5px 4px rgba(15, 23, 42, 0.06);
+  padding: 5px;
+  gap: 4px;
   z-index: 12;
 }
 
@@ -388,16 +394,17 @@ svg.ic-sm { width: 16px; height: 16px; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  border-radius: 12px;
+  gap: 2px;
+  border-radius: 999px;
   cursor: pointer;
   min-width: 0;
-  transition: transform 110ms var(--ease-out), color 160ms ease, background-color 160ms ease;
+  transition: transform 110ms var(--ease-out), color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 .bnav-btn:active { transform: scale(0.95); }
 .bnav-btn.active {
   color: var(--primary);
   background: var(--primary-soft);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.7);
 }
 .bnav-label {
   font-size: 11px;
@@ -409,12 +416,13 @@ svg.ic-sm { width: 16px; height: 16px; }
   max-width: 100%;
 }
 
-/* Seamless clip-path 5-Tab Bar */
+/* Seamless clip-path 5-Tab Bar with Specular Depth */
 .subtab-wrap {
   position: relative;
   margin: 12px 14px 6px;
   border-radius: 12px;
   background: var(--tab-bar-bg);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.55);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -428,6 +436,7 @@ svg.ic-sm { width: 16px; height: 16px; }
   inset: 0;
   background: var(--tab-active-bg);
   pointer-events: none;
+  will-change: clip-path;
   clip-path: inset(3px 80% 3px 0% round 9px);
 }
 .subtab-btn {
@@ -443,6 +452,7 @@ svg.ic-sm { width: 16px; height: 16px; }
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: transform 110ms var(--ease-out), background-color 140ms ease;
   min-width: 0;
 }
 .subtab-bar.clip-overlay .subtab-btn { color: var(--tab-active-fg); }
@@ -467,7 +477,7 @@ svg.ic-sm { width: 16px; height: 16px; }
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 10px 16px 28px;
+  padding: 10px 16px calc(92px + var(--safe-bottom));
 }
 
 /* Spacious, Soft-Shadow Apple Cards (Zero heavy borders) */
@@ -622,6 +632,10 @@ input.date-mono {
   flex-shrink: 0;
 }
 .switch-track.on { background: var(--toggle-on); }
+.subtab-btn:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.24);
+}
 .switch-knob {
   width: 24px;
   height: 24px;
@@ -630,10 +644,22 @@ input.date-mono {
   position: absolute;
   top: 2px;
   left: 2px;
+  will-change: transform;
   box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-  transition: transform 220ms var(--ease-out);
+  transition: transform 220ms var(--ease-out), background-color 140ms ease, box-shadow 140ms ease;
 }
 .switch-track.on .switch-knob { transform: translateX(20px); }
+/* Transient Liquid Glass highlight while actively pressing toggle */
+.toggle-row:active .switch-knob {
+  transform: scale(1.14, 1.05);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 3px 10px rgba(15, 23, 42, 0.24);
+}
+.toggle-row:active .switch-track.on .switch-knob {
+  transform: translateX(20px) scale(1.14, 1.05);
+}
 
 /* Result Box (Clean tonal elevation, zero heavy border) */
 .result-box {
@@ -892,7 +918,7 @@ input.date-mono {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 4px 16px 28px;
+  padding: 4px 16px calc(92px + var(--safe-bottom));
 }
 
 .grouped-list {
@@ -998,7 +1024,7 @@ input.date-mono {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 4px 16px 28px;
+  padding: 4px 16px calc(92px + var(--safe-bottom));
 }
 
 /* ICU Hero & Metrics */
@@ -1419,6 +1445,7 @@ input.date-mono {
     background: var(--card) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    border-color: var(--border-subtle) !important;
   }
   .drawer-panel {
     background: var(--drawer-bg-solid) !important;
@@ -1851,16 +1878,21 @@ function createSpring(initialVal, onUpdate) {
   let doneCb = null;
 
   function tick(now) {
-    const dt = Math.min(0.025, Math.max(0.001, (now - lastTs) / 1000));
+    let remaining = Math.min(0.032, Math.max(0.001, (now - lastTs) / 1000));
     lastTs = now;
     const omega = (2 * Math.PI) / Math.max(0.08, response);
     const stiffness = omega * omega;
     const damping = 2 * dampingRatio * omega;
-    const accel = -stiffness * (value - target) - damping * velocity;
-    velocity += accel * dt;
-    value += velocity * dt;
+    // Fixed 2ms physics sub-steps keep 60Hz/120Hz/144Hz motion identical & rock-solid
+    while (remaining > 0) {
+      const step = Math.min(0.002, remaining);
+      const accel = -stiffness * (value - target) - damping * velocity;
+      velocity += accel * step;
+      value += velocity * step;
+      remaining -= step;
+    }
 
-    if (Math.abs(target - value) < 0.08 && Math.abs(velocity) < 0.4) {
+    if (Math.abs(target - value) < 0.002 && Math.abs(velocity) < 0.02) {
       value = target;
       velocity = 0;
       rafId = null;
@@ -1999,7 +2031,10 @@ function applyTheme(themeKey) {
   const r = document.documentElement.style;
   r.setProperty("--bg", c.bg);
   r.setProperty("--card", c.card);
-  r.setProperty("--chrome-glass", hexToRgba(c.card, c.grid_bg ? 0.92 : 0.82));
+  r.setProperty("--chrome-glass", hexToRgba(c.card, c.grid_bg ? 0.86 : 0.74));
+  r.setProperty("--glass-pill-bg", hexToRgba(c.card, c.grid_bg ? 0.88 : 0.76));
+  r.setProperty("--glass-border", c.grid_bg ? "rgba(255, 255, 255, 0.82)" : "rgba(255, 255, 255, 0.68)");
+  r.setProperty("--glass-highlight", c.grid_bg ? "rgba(255, 255, 255, 0.94)" : "rgba(255, 255, 255, 0.86)");
   r.setProperty("--primary", c.primary);
   r.setProperty("--primary-hover", c.primary_hover);
   r.setProperty("--primary-soft", c.primary_soft);
