@@ -1,2 +1,86 @@
-# drsongcalc.github.io
-내과 송선생의 진심이 담긴 계산기. Global RPH, MDcalc 모두 완벽하게 불펌해와서 만든 오픈소스
+# DrSongCalc (Mobile PWA Edition)
+
+**DrSongCalc PWA**는 Windows 데스크톱 버전(`calc.py`)의 모든 의학·날짜·수액 계산 기능을 스마트폰(iPhone · Galaxy) 환경에 맞춰 재설계한 **100% 오프라인 Progressive Web App**입니다. 별도의 앱스토어 심사나 설치 파일 없이 브라우저에서 **홈 화면에 추가** 한 번으로 네이티브 앱처럼 실행할 수 있습니다.
+
+* **제작자**: 내과 송선생 (`EDUCERE Co., Ltd.`)
+* **참고 문헌**: [MDCalc](https://www.google.com/search?q=https%3A%2F%2Fwww.mdcalc.com%2F), [GlobalRPH](https://globalrph.com/dilution/)
+* **지원 환경**: iOS Safari (iPhone `393×844` 기준), Android Chrome · 삼성 인터넷 (Galaxy `360×780` 기준), 데스크톱 브라우저 미리보기
+
+## 1. 기술 스택 및 설계 원칙
+
+외부 CDN, 프레임워크, 백엔드 서버 없이 순수 HTML/CSS/JS와 Service Worker만으로 구성해 한 번 설치하면 비행기 모드나 병원 원내 오프라인 환경에서도 완벽하게 동작합니다.
+
+| 구분 | 사용 기술 | 채택 이유 |
+| :--- | :--- | :--- |
+| 프런트엔드 | Vanilla HTML5 / CSS3 / ES6+ (단일 `index.html`) | 빌드 도구·외부 CDN 의존성 Zero, 100% 오프라인 독립 구동 |
+| 오프라인 캐시 | Service Worker (`sw.js`, Cache-First 전략) | 최초 1회 접속 후 네트워크 없이 즉시 구동 및 버전별 캐시 자동 갱신 |
+| 설치 메타데이터 | Web App Manifest (`manifest.json`) | 홈 화면 아이콘, 단독 실행(`standalone`), 중립 하단 바 색상(`#FFFFFF`) 제어 |
+| 데이터 저장 | 브라우저 `localStorage` | ICU 병원별 조제 프리셋 및 선택한 테마 영구 보존 |
+| 아이콘 / 그래픽 | 모노라인 Inline SVG + 5종 PNG 아이콘 (`icons/`) | 이모지·외부 폰트 아이콘 배제, iOS·Android 해상도 및 Adaptive Icon 대응 |
+
+## 2. 저장소 폴더 구조
+
+GitHub Pages 루트 배포 기준 파일 구성은 다음과 같습니다.
+
+```text
+DrSongCalc-PWA/
+├── README.md
+├── index.html                  # 전체 UI, 계산 엔진, 스프링 모션이 통합된 단일 웹앱
+├── manifest.json               # PWA 설치 정보 (앱 이름, 아이콘, standalone, theme_color)
+├── sw.js                       # 오프라인 캐시 관리용 Service Worker (drsongcalc-pwa-v5)
+└── icons/
+    ├── icon-32.png             # 브라우저 파비콘 (32×32)
+    ├── icon-180.png            # iOS 홈 화면용 apple-touch-icon (180×180, 흰 배경 고정)
+    ├── icon-192.png            # Android 기본 앱 아이콘 (192×192)
+    ├── icon-512.png            # Android 고해상도 스플래시·설치 아이콘 (512×512)
+    └── icon-512-maskable.png   # Android 원형·스쿼클 잘림 방지 안전 여백 아이콘 (512×512)
+```
+
+## 3. 탑재 기능 및 모바일 UX 구조
+
+PC 버전의 3가지 모드와 4가지 컬러 테마를 모바일 한 손 조작 흐름에 맞게 재구성했습니다.
+
+| 모드 | 구성 및 모바일 UX 특징 |
+| :--- | :--- |
+| **기본 계산기 (5탭)** | `일반`, `기간`, `N일 후`, `N일 전`(`YYYY-MM-DD` 덮어쓰기 입력 + `시작일부터 1일/0일` 토글), `의학` 7종(Cockcroft-Gault CrCl, 2021 CKD-EPI eGFR + KDIGO G1–G5, Adrogué-Madias Na 교정, 스테로이드 등가 용량, BMI & Mosteller BSA, FENa, TTKG) |
+| **중환자실 (ICU · 16종)** | 가나다순 그룹 목록 → `< 약물 목록` 뒤로가기가 있는 **2단계 Master-Detail 푸시 전환**. 양방향 `용량 ↔ 속도(mL/hr)` 계산, 접이식 조제 조성 설정, 병원별 프리셋 `localStorage` 저장, Amiodarone `5% DW` 고정, EMR 오더 원탭 복사 |
+| **주사제 희석 (44종)** | 가나다순 그룹 목록(`철 수크로스` 포함) → 2단계 상세 화면. 체중·CrCl 입력 시 키보드가 닫히지 않도록 결과값·배지·EMR 오더만 인플레이스 실시간 갱신, 수액 제한 토글 지원 |
+| **4가지 컬러 테마** | `기본 블루` (`#2563EB`), `핑크& 그레이` (Hallym Pink `#EA6176` + Gray `#727171`), `미니홈피` (체크무늬 배경 + 스카이 틸 + 오렌지 토글), `오렌지` (`#E86A28` + 다크 차콜) |
+
+## 4. UI 디자인 엔지니어링 및 모션 최적화
+
+### Apple HIG 2-레이어 Liquid Glass 설계
+
+* **콘텐츠 레이어 vs. 기능 레이어 분리**: 계산기 카드와 약물 목록은 가독성이 높은 불투명 카드와 소프트 그림자(`--shadow-card`)로 두고, 화면 위에 떠 있는 **상단 헤더**와 \*\*캡슐형 하단 탭바(`border-radius: 999px`)\*\*에만 CSS 기반 Liquid Glass(`backdrop-filter` + `0.5px` 상단 하이라이트)를 적용했습니다.
+* **조작 순간 유리 촉감**: 토글 스위치 노브와 5단 세그먼트 탭은 누르고 있는 순간(`:active`)에만 살짝 확대되며 반투명 유리 하이라이트가 살아납니다.
+* **4개 테마 대비 보정 및 접근성**: 체크무늬가 있는 `미니홈피` 테마에서는 유리 불투명도를 높여 대비를 확보했고, `prefers-reduced-transparency`, `prefers-reduced-motion`, `prefers-contrast` 미디어 쿼리를 모두 지원합니다.
+* **긴 텍스트·숫자 방어**: 모든 Flex/Grid 자식에 `min-width: 0`을 적용하고, 단일 행 제목은 말줄임(`text-overflow: ellipsis`), 다중 행 오더·배지는 `word-break: keep-all` + `overflow-wrap: anywhere`, 계산기 결과 숫자는 자릿수에 따른 자동 폰트 축소(`36px → 28px → 22px`)를 적용했습니다.
+
+### 고주사율(120Hz · 144Hz) 스프링 물리 및 모바일 GPU 최적화
+
+* **Twitter iOS 스타일 런칭 스플래시**: 앱 실행 시 자동으로 엠블럼 페이드인 → 수축 → 확대 전환이 재생됩니다.
+* **2ms 고정 서브스텝 스프링 엔진 (`createSpring`)**: `requestAnimationFrame` 내부에서 2ms 단위로 물리 적분을 수행하고 정지 임계값을 정밀화(`0.002`)해 60Hz·120Hz·144Hz 화면 모두에서 동일한 탄성과 매끄러운 감속을 유지합니다.
+* **연속 전환 UI**: 500% 너비의 5단 탭 수평 트랙과 `clip-path: inset(...)` 활성 표시기가 1:1로 동기화되며, 좌측 드로어(8px 클릭·드래그 구분 히스테리시스)와 바텀시트 모두 중간에 손가락으로 가로챌 수 있는 인터럽터블 스프링으로 동작합니다.
+* **모바일 Chrome 120Hz 프레임 방어**: 모바일 뷰포트(`@media (pointer: coarse), (max-width: 768px)`)에서는 헤더·하단 바 블러 반경을 `10~12px`로 경량화하고, 94% 불투명 드로어의 실시간 블러를 생략하며, 스크롤·슬라이드 영역에 `contain: layout style paint`와 `will-change: transform`을 적용해 프레임 드랍을 최소화했습니다.
+
+## 5. GitHub Pages 배포 및 스마트폰 설치 가이드
+
+### Step 1. GitHub Pages 배포
+
+1. GitHub에서 **Public** 저장소를 생성합니다 (`<본인아이디>.github.io`로 만들면 루트 주소 `https://<본인아이디>.github.io`로 배포됩니다).
+2. 저장소 루트에 `index.html`, `manifest.json`, `sw.js`와 `icons/` 폴더(PNG 5개)를 업로드합니다.
+3. 저장소 상단 **Settings → Pages**에서 **Branch**를 `main` / `/ (root)`로 설정하고 **Save**를 누릅니다.
+4. 1\~2분 뒤 **Actions** 탭의 `pages build and deployment`가 완료되면 배포된 `https://` 주소로 접속합니다.
+
+### Step 2. 스마트폰 홈 화면에 추가 (앱 설치)
+
+* **iPhone (Safari)**: 배포 주소 접속 → 하단 **공유 버튼** → **홈 화면에 추가**
+  * *(선택 사항: iPhone Pro 120Hz 화면에서 JS 스프링 애니메이션까지 120fps로 쓰려면 `설정 → 앱 → Safari → 고급 → 기능 플래그 → Prefer Page Rendering Updates near 60fps`를 끌 수 있습니다.)*
+* **Galaxy (Chrome / 삼성 인터넷)**: 배포 주소 접속 → 브라우저 메뉴 → **앱 설치** 또는 **홈 화면에 추가**
+  * `manifest.json`의 `theme_color`가 `#FFFFFF`로 설정되어 있어 4가지 테마 중 무엇을 선택해도 하단 내비게이션 바와 자연스럽게 어울립니다.
+
+## 6. 업데이트 및 프리셋 보존 안내
+
+* **코드·UI 업데이트 시**: `index.html`을 수정한 뒤 `sw.js` 상단의 `CACHE_NAME` 버전(예: `drsongcalc-pwa-v5` → `drsongcalc-pwa-v6`)을 올려 GitHub 루트에 덮어씁니다.
+* **사용자 재설치 불필요**: 앱을 삭제할 필요 없이 배포 1\~2분 뒤 앱을 완전히 종료했다가 다시 실행하면 새 버전이 자동 반영되며, 저장해 둔 ICU 프리셋과 테마 설정도 그대로 유지됩니다.
+* **아이콘·`manifest.json` 변경 시**: OS가 설치 시점에 아이콘과 바 색상을 캐시하므로 홈 화면 아이콘을 삭제한 뒤 다시 추가해야 반영됩니다. *(주의: iOS에서는 홈 화면 웹앱을 삭제하면 해당 앱의 `localStorage` 프리셋도 함께 초기화됩니다.)*
