@@ -375,6 +375,11 @@ svg.ic-sm { width: 16px; height: 16px; }
   transform: translate3d(0, 0, 0);
   transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out), visibility 0s linear 0s;
 }
+.mode-pane:not(.active),
+.mode-pane:not(.active) * {
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
 
 /* Floating Capsule Liquid Glass Bottom Navigation */
 .bottom-nav {
@@ -2471,6 +2476,7 @@ function setupSpringTabs() {
 
 function selectBasicTab(idx) {
   if (idx === state.basicTab) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   state.basicTab = idx;
   hapticTick(5);
   tabSpring.animateTo(idx, { dampingRatio: 1.0, response: 0.32 });
@@ -2533,11 +2539,15 @@ const HEADER_TITLES = { basic: "DrSongCalc", icu: "중환자실 (ICU)", iv: "주
 
 function switchMode(mode) {
   if (state.mode === mode) { closeDrawer(); return; }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   state.mode = mode;
   hapticTick(6);
   document.getElementById("headerTitle").textContent = HEADER_TITLES[mode];
-  document.querySelectorAll(".mode-pane").forEach(p => p.classList.remove("active"));
-  document.getElementById(`pane-${mode}`).classList.add("active");
+  document.querySelectorAll(".mode-pane").forEach(p => {
+    const isActive = p.id === `pane-${mode}`;
+    p.classList.toggle("active", isActive);
+    p.inert = !isActive;
+  });
   document.querySelectorAll(".bnav-btn, .drawer-item[data-mode]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.mode === mode);
   });
@@ -3590,6 +3600,10 @@ function initApp() {
     new ResizeObserver(syncFoldLayout).observe(appShellEl);
   }
   window.addEventListener("resize", syncFoldLayout);
+
+  document.querySelectorAll(".mode-pane").forEach(p => {
+    p.inert = !p.classList.contains("active");
+  });
 
   applyTheme(state.theme);
   playLaunchAnimation();
