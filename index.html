@@ -859,12 +859,15 @@ input.date-mono {
   z-index: 2;
   transform: translate3d(100%, 0, 0);
   box-shadow: -12px 0 32px rgba(15, 23, 42, 0.12);
+  visibility: hidden;
   pointer-events: none;
-  transition: transform 320ms var(--ease-drawer);
+  transition: transform 320ms var(--ease-drawer), visibility 0s linear 320ms;
 }
 .nav-stack.in-detail .stack-detail {
   transform: translate3d(0, 0, 0);
+  visibility: visible;
   pointer-events: auto;
+  transition: transform 320ms var(--ease-drawer), visibility 0s linear 0s;
 }
 
 .master-top {
@@ -1446,7 +1449,7 @@ input.date-mono {
 /* 3-Signal Accessibility */
 
 /* Mobile Chrome / High-Refresh (120Hz) GPU Compositor Optimization */
-.mode-pane, .stack-master, .stack-detail, .subtab-pane, .list-scroll, .detail-scroll {
+.subtab-pane, .list-scroll, .detail-scroll {
   contain: layout style paint;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -1547,6 +1550,7 @@ input.date-mono {
   }
   .mode-pane.active .stack-master,
   .mode-pane.active .stack-detail {
+    visibility: visible;
     pointer-events: auto;
   }
   .stack-master {
@@ -2992,7 +2996,7 @@ function renderIcuList() {
     hapticTick(6);
     list.querySelectorAll(".drug-row").forEach(r => r.classList.toggle("active-row", r.dataset.id === state.icuDrugId));
     renderIcuDetail();
-    document.getElementById("icuStack").classList.add("in-detail");
+    if (document.getElementById("appShell").clientWidth < 680) document.getElementById("icuStack").classList.add("in-detail");
   }));
 }
 
@@ -3335,7 +3339,7 @@ function renderIvList() {
     hapticTick(6);
     list.querySelectorAll(".drug-row").forEach(r => r.classList.toggle("active-row", r.dataset.id === state.ivDrugId));
     renderIvDetail();
-    document.getElementById("ivStack").classList.add("in-detail");
+    if (document.getElementById("appShell").clientWidth < 680) document.getElementById("ivStack").classList.add("in-detail");
   }));
 }
 
@@ -3556,6 +3560,22 @@ function initApp() {
   });
   renderIvList();
   renderIvDetail();
+
+  // Reset Split-View stack state cleanly when rotating/folding from wide back to narrow
+  const appShellEl = document.getElementById("appShell");
+  let wasWideLayout = appShellEl.clientWidth >= 680;
+  const syncFoldLayout = () => {
+    const isWide = appShellEl.clientWidth >= 680;
+    if (wasWideLayout && !isWide) {
+      document.getElementById("icuStack").classList.remove("in-detail");
+      document.getElementById("ivStack").classList.remove("in-detail");
+    }
+    wasWideLayout = isWide;
+  };
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(syncFoldLayout).observe(appShellEl);
+  }
+  window.addEventListener("resize", syncFoldLayout);
 
   applyTheme(state.theme);
   playLaunchAnimation();

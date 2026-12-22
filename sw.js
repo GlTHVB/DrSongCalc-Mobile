@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drsongcalc-pwa-v8';
+const CACHE_NAME = 'drsongcalc-pwa-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
