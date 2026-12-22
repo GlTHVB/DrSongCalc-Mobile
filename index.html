@@ -363,14 +363,17 @@ svg.ic-sm { width: 16px; height: 16px; }
   padding-top: calc(56px + var(--safe-top));
   padding-bottom: 0;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translate3d(0, 8px, 0);
-  transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out);
+  transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out), visibility 0s linear 200ms;
 }
 .mode-pane.active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: translate3d(0, 0, 0);
+  transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out), visibility 0s linear 0s;
 }
 
 /* Floating Capsule Liquid Glass Bottom Navigation */
@@ -1538,10 +1541,13 @@ input.date-mono {
     inset: auto;
     transform: none !important;
     opacity: 1 !important;
-    pointer-events: auto !important;
     min-width: 0;
     height: 100%;
     transition: none;
+  }
+  .mode-pane.active .stack-master,
+  .mode-pane.active .stack-detail {
+    pointer-events: auto;
   }
   .stack-master {
     border-right: 1px solid var(--border-subtle);
