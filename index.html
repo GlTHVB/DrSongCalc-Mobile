@@ -147,8 +147,14 @@ svg.ic-sm { width: 16px; height: 16px; }
   border-radius: 30px;
   box-shadow: 0 0 0 6px #232730, 0 28px 70px rgba(0, 0, 0, 0.45);
 }
+.phone-frame.device-fold {
+  width: min(768px, calc(100vw - 32px));
+  height: min(844px, calc(100dvh - 68px));
+  border-radius: 26px;
+  box-shadow: 0 0 0 6px #232730, 0 28px 70px rgba(0, 0, 0, 0.45);
+}
 .phone-frame.device-full {
-  width: min(520px, 100%);
+  width: min(1040px, calc(100vw - 24px));
   height: calc(100dvh - 68px);
   border-radius: 20px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
@@ -181,7 +187,7 @@ svg.ic-sm { width: 16px; height: 16px; }
   transition: width 220ms var(--ease-out), height 220ms var(--ease-out), top 220ms var(--ease-out);
 }
 .phone-frame.device-galaxy .sim-notch { width: 11px; height: 11px; top: 9px; }
-.phone-frame.device-full .sim-statusbar { display: none; }
+.phone-frame.device-fold .sim-statusbar, .phone-frame.device-full .sim-statusbar { display: none; }
 
 .sim-home-indicator {
   height: 16px;
@@ -199,9 +205,9 @@ svg.ic-sm { width: 16px; height: 16px; }
   background: rgba(15, 23, 42, 0.22);
 }
 .phone-frame.device-galaxy .sim-home-bar { width: 72px; height: 3px; }
-.phone-frame.device-full .sim-home-indicator { display: none; }
+.phone-frame.device-fold .sim-home-indicator, .phone-frame.device-full .sim-home-indicator { display: none; }
 
-@media (max-width: 639px) {
+@media (max-width: 639px), (display-mode: standalone), (pointer: coarse) {
   .preview-stage { padding: 0; background: var(--bg); gap: 0; }
   .device-toolbar, .sim-statusbar, .sim-home-indicator { display: none !important; }
   .phone-frame {
@@ -221,6 +227,8 @@ svg.ic-sm { width: 16px; height: 16px; }
   flex-direction: column;
   background: var(--bg);
   overflow: hidden;
+  container-type: inline-size;
+  container-name: app;
   transition: background-color 220ms ease;
 }
 
@@ -1469,6 +1477,96 @@ input.date-mono {
   }
 }
 
+
+/* ============================================================================
+   Foldable / iPhone Duo / Galaxy Fold Adaptive Split-View (Size Class >= 680px)
+   ============================================================================ */
+.drug-row.active-row {
+  background: var(--primary-soft);
+}
+.drug-row.active-row .drug-row-name {
+  color: var(--primary);
+}
+
+@container app (min-width: 680px) {
+  .edge-swipe-zone { width: 10px; top: 64px; }
+  /* Side Rail Navigation (iPhone Duo / Tablet Vertical Controls) */
+  .bottom-nav {
+    left: 12px;
+    right: auto;
+    top: calc(70px + var(--safe-top));
+    bottom: calc(14px + var(--safe-bottom));
+    width: 78px;
+    height: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, 68px);
+    align-content: center;
+    border-radius: 28px;
+    padding: 8px 6px;
+    gap: 8px;
+  }
+  .bnav-btn {
+    border-radius: 20px;
+    gap: 4px;
+  }
+  .mode-pane {
+    padding-left: 96px;
+  }
+  .subtab-wrap {
+    max-width: 620px;
+    width: calc(100% - 28px);
+    margin: 14px auto 8px;
+  }
+  .subtab-pane {
+    padding: 10px 24px 28px;
+  }
+  .subtab-pane > * {
+    max-width: 620px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* 2-Column Master-Detail Split View (ICU 16종 & IV Dilution 44종) */
+  .nav-stack {
+    display: grid;
+    grid-template-columns: minmax(250px, 41%) minmax(0, 1fr);
+    gap: 16px;
+    padding-right: 14px;
+  }
+  .stack-master, .stack-detail {
+    position: static;
+    inset: auto;
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    min-width: 0;
+    height: 100%;
+    transition: none;
+  }
+  .stack-master {
+    border-right: 1px solid var(--border-subtle);
+    padding-right: 8px;
+  }
+  .list-scroll, .detail-scroll {
+    padding: 4px 12px 24px;
+  }
+  .detail-bar .back-btn {
+    display: none;
+  }
+  .detail-bar {
+    justify-content: flex-end;
+    padding: 10px 12px 4px;
+  }
+}
+
+/* Hardware Hinge Clearance for Dual-Segment Foldable Displays (Galaxy Fold Chrome) */
+@media (horizontal-viewport-segments: 2) {
+  .nav-stack {
+    grid-template-columns: calc(env(viewport-segment-width 0 0) - 96px) minmax(0, 1fr);
+    gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mode-pane, .stack-master, .stack-detail, .app-inner, .switch-knob, .toast {
     transition: opacity 180ms ease !important;
@@ -1501,6 +1599,7 @@ input.date-mono {
   <div class="device-toolbar" aria-label="화면 해상도 미리보기">
     <button class="device-btn active" data-device="iphone">iPhone (393×844)</button>
     <button class="device-btn" data-device="galaxy">Galaxy (360×780)</button>
+    <button class="device-btn" data-device="fold">Fold / Duo (768×844)</button>
     <button class="device-btn" data-device="full">전체화면</button>
   </div>
 
@@ -2866,7 +2965,7 @@ function renderIcuList() {
     return;
   }
   list.innerHTML = filtered.map(d => `
-    <button class="drug-row" data-id="${d.id}">
+    <button class="drug-row ${d.id === state.icuDrugId ? 'active-row' : ''}" data-id="${d.id}">
       <div class="drug-row-main">
         <div class="drug-row-name">${d.name}</div>
         <div class="drug-row-sub">${d.eng} · ${d.rate_unit}</div>
@@ -2885,6 +2984,7 @@ function renderIcuList() {
     state.icuInputVal = drug.start_dose;
     state.icuFormOpen = false;
     hapticTick(6);
+    list.querySelectorAll(".drug-row").forEach(r => r.classList.toggle("active-row", r.dataset.id === state.icuDrugId));
     renderIcuDetail();
     document.getElementById("icuStack").classList.add("in-detail");
   }));
@@ -3210,7 +3310,7 @@ function renderIvList() {
     return;
   }
   list.innerHTML = filtered.map(d => `
-    <button class="drug-row" data-id="${d.id}">
+    <button class="drug-row ${d.id === state.ivDrugId ? 'active-row' : ''}" data-id="${d.id}">
       <div class="drug-row-main">
         <div class="drug-row-name">${d.name}</div>
         <div class="drug-row-sub">${d.brand} · ${d.eng}</div>
@@ -3227,6 +3327,7 @@ function renderIvList() {
     state.ivScenarioIdx = 0;
     state.ivRestrict = false;
     hapticTick(6);
+    list.querySelectorAll(".drug-row").forEach(r => r.classList.toggle("active-row", r.dataset.id === state.ivDrugId));
     renderIvDetail();
     document.getElementById("ivStack").classList.add("in-detail");
   }));
@@ -3335,8 +3436,9 @@ function initApp() {
       document.querySelectorAll(".device-btn").forEach(x => x.classList.remove("active"));
       btn.classList.add("active");
       const frame = document.getElementById("phoneFrame");
-      frame.classList.remove("device-galaxy", "device-full");
+      frame.classList.remove("device-galaxy", "device-fold", "device-full");
       if (btn.dataset.device === "galaxy") frame.classList.add("device-galaxy");
+      else if (btn.dataset.device === "fold") frame.classList.add("device-fold");
       else if (btn.dataset.device === "full") frame.classList.add("device-full");
     });
   });
@@ -3436,6 +3538,7 @@ function initApp() {
     document.getElementById("icuStack").classList.remove("in-detail");
   });
   renderIcuList();
+  renderIcuDetail();
 
   // IV Master-Detail
   document.getElementById("ivWeight").addEventListener("input", (e) => { state.ivWeight = parseFloat(e.target.value) || 0; });
@@ -3446,6 +3549,7 @@ function initApp() {
     document.getElementById("ivStack").classList.remove("in-detail");
   });
   renderIvList();
+  renderIvDetail();
 
   applyTheme(state.theme);
   playLaunchAnimation();
